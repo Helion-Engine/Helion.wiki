@@ -89,6 +89,17 @@ project.Components[0].ResourceCache.DefinitionEntries.Decorate
 
 The `Archive` class implements `IEnumerable<Entry>` so you can use it in a `foreach` loop. It will skip directories and archives (but will not skip the entries in an archive, so you will get all of them recursively!) and only give you the entries for the archive.
 
+```cs
+foreach (Entry entry in archive)
+    // Do stuff with entry
+```
+
+This will visit everything _recursively_ so it will go to all the entries inside nested archives and folders.
+
+_I can't tell when I enter archives because the `EntryPath` is no longer correct, it only is relative to the top of the archive it belongs to!_
+
+This needs further discussion on if we want to append the full path to everything or not.
+
 _But I want access to the directories and archives, I need to visit every entry!_
 
 `Archive` inherits from `DirectoryEntry`, which means it exposes the `Folders` field and the `Entries` field. You can also use a `foreach` loop over them. This will give you everything you want, but you will be responsible for recursion. An example of this might be:
