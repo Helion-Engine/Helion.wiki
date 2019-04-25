@@ -2,6 +2,7 @@
 
 * [Finding all the command line arguments](#Command-Line-Arguments)
 * [Adding logging](#Adding-Logging)
+* [How to get wads/pk3s loaded and indexed](#Getting-Archives-Loaded)
 
 ### Command Line Arguments
 
@@ -27,3 +28,32 @@ In terms of logging levels, they are as follows:
 | Info | Standard messages. |
 | Debug | Things for debugging only. |
 | Trace | Only should be used when doing a temporary debugging session and are planned to be removed at some point. |
+
+### Getting-Archives-Loaded
+
+You can do one of two things:
+
+**1. Load it as a standalone archive**
+
+```cs
+Expected<Wad, string> wad = Wad.FromFile(path);
+if (wad)
+    Wad loadedWad = wad.Value;
+    // Use me!
+else
+    log.Error("Failed to load wad from {0}", path);
+
+The above however is primitive in the sense that it will not do any entry indexing and you will instead just have a bunch of entries on your hands. It would be up to you to get everything you need. If you want the entries processed into a better form then you must do the second option.
+
+**2. Load an archive (or archives) into a project**
+
+A `Project` is an abstract class, and it's child implementations do different things depending on what you want. For the case of it being on your local machine, we can use a `LocalProject` for that.
+
+```cs
+List<string> archivesToLoad = { ... };
+LocalProject project = new LocalProject();
+if (project.Load(archivesToLoad))
+    // They all loaded, do stuff now!
+```
+
+A project gives you access to all of the project components, and the cached resources in the `Resources` field. This makes it easy to get all the indexed data since everything is usually available to you within 2-3 layers of object indirection.
