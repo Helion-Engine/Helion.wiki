@@ -19,7 +19,7 @@ Which will enable logging with stuff like `log.Info("Path is {0}", path);` to be
 
 In terms of logging levels, they are as follows:
 
-| Logging type  | Description |
+| Type  | Description |
 | ------------- | ------------- |
 | Fatal  | Indicates that the application is terminating. |
 | Error | For an error with a major operation that the user should be forcefully made aware about. An example of this is requesting a project to load and something fails. |
