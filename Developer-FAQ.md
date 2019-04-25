@@ -3,6 +3,7 @@
 * [Finding all the command line arguments](#Command-Line-Arguments)
 * [Adding logging](#Adding-Logging)
 * [How to get wads/pk3s loaded and indexed](#Getting-Archives-Loaded)
+* [Getting specific entries in a project](#Getting-Entries-In-A-Project)
 
 ## Command Line Arguments
 
@@ -58,3 +59,25 @@ if (project.Load(archivesToLoad))
 ```
 
 A project gives you access to all of the project components, and the cached resources in the `Resources` field. This makes it easy to get all the indexed data since everything is usually available to you within 2-3 layers of object indirection.
+
+## Getting Entries In A Project
+
+There are a few ways you can do this. Ask yourself which of the following questions suit you.
+
+_1. Do I want a specific entry by name (ex: `PLAYPAL`)?_
+
+You can look it up from a project with `project.FindEntry("PLAYPAL")` or `project.FindEntryAs<PaletteEntry>("PLAYPAL").
+
+_2. Do I want an entry from an archive?_
+
+If you want it from a specific archive instead of the entire project, you have to get the component that wraps the archive. If you are for example only loading one wad file, then it will be the first project component in the `Components` list for a project. You can access that with this unsafe code follows.
+
+```project.Components[0]```
+
+_3. Do I want something that is tracked in an archive? Like `DECORATE` or `SNDINFO`? I only want the latest version of them for some archive_
+
+Similar to the above, some of these fields are tracked already so you don't have to go searching for it with `project.Components[0].FindEntry(...)`. One way of getting these are:
+
+```cs
+project.Components[0].ResourceCache.DefinitionEntries.Decorate
+```
