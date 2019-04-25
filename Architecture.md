@@ -2,6 +2,7 @@
 
 * [Main Goals](#Main-Goals)
 * [Optional/Expected](#Optional-And-Expected)
+* [UpperString Class](#UpperString-Class)
 * [Archive And Entries](#Archive-And-Entries)
 * [Entry Classification](#Entry-Classification)
 * [Project And Components](#Project-And-Components)
@@ -16,6 +17,10 @@
 TODO
 
 ## Optional And Expected
+
+TODO
+
+## UpperString Class
 
 TODO
 
