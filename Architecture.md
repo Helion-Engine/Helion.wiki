@@ -91,6 +91,14 @@ becomes
 return MakeSomeExpensiveObject().Map(SomethingWithObject).Map(OneMore).ValueOr(0);
 ```
 
+There are a lot of very useful methods in `Optional`, of which these are some:
+
+- `Map<V>(func)` takes a function that converts the optional to another type (ex: `Optional<A> -> Optional<B>`), or if the value is missing in the optional then it'll return an empty optional.
+- `MapValueOr<U><V>(func, defaultVal)` converts an optional with a value into another value of another type, or returns the default value if the optional is empty. This is for converting it into a concrete value.
+- `Then(func, elseFunc)` calls `func` if the optional has a value, or else calls `elseFunc` if empty. If no `elseFunc` is provided, then it does nothing if the optional is empty.
+- `ValueOr(value)` returns either the value in the optional, or the argument if the optional is empty.
+- `ValueOr(func)` returns either the value in the optional, or calls the function provided to get a new value. This will be lazily called, so you don't have to worry about the function being invoked if the optional has a value.
+
 ## UpperString Class
 
 TODO
