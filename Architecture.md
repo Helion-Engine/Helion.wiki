@@ -1,7 +1,7 @@
 # Architecture
 
 * [Main Goals](#Main-Goals)
-* [No nulls returned anywhere](#Null-Never-To-Be-Returned)
+* [No Nulls Returned Anywhere](#Null-Never-To-Be-Returned)
 * [Optional/Expected](#Optional-And-Expected)
 * [UpperString Class](#UpperString-Class)
 * [Archive And Entries](#Archive-And-Entries)
