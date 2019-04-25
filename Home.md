@@ -3,7 +3,7 @@
 ## Reference pages
 
 - [Architecture](Architecture.md)
-- [Developer FAQ](DevFAQ.md)
+- [Developer FAQ](Developer FAQ)
 - [Coding conventions](Conventions.md)
 
 ## Purpose
