@@ -2,9 +2,9 @@
 
 ## Reference pages
 
-- [Architecture](Architecture.md)
-- [Developer FAQ](Developer FAQ)
-- [Coding conventions](Conventions.md)
+- [Architecture](https://github.com/WChrisK/Helion/wiki/Architecture)
+- [Developer FAQ](https://github.com/WChrisK/Helion/wiki/Developer-FAQ)
+- [Coding conventions](https://github.com/WChrisK/Helion/wiki/Coding-Conventions)
 
 ## Purpose
 
