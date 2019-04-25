@@ -82,9 +82,7 @@ if (!someName)
     return Optional<int>.Empty();
 
 Optional<int> result = OneMore(someName.Value);
-if (result)
-    return result.Value;
-return 0;
+return result ? result.Value : 0;
 ```
 
 becomes
