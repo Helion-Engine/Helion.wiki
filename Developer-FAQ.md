@@ -5,6 +5,7 @@
 * [How to get wads/pk3s loaded and indexed](#Getting-Archives-Loaded)
 * [Getting specific entries in a project](#Getting-Entries-In-A-Project)
 * [How to iterate over entries in an archive](#Archive-Entry-Iteration)
+* [How do I get a map to load?](#Getting-Maps-To-Load)
 
 ## Command Line Arguments
 
@@ -116,3 +117,32 @@ foreach (DirectoryEntry directoryEntry in archive.Folders)
 * _Why can't I just foreach and get dictionaries and archives in my iteration?_
 
 You could write your own iterator and place it in the `Entries/Tree/Archive/Iterator/` folder. It'd probably be easy to write your own and place it in there if you want it to do this (and might be a good TODO task!)
+
+## Getting Maps To Load
+
+There's a few steps towards getting your maps to load. There's two ways of doing it.
+
+_1. Open the archive with a project and grab the map you want from either the project, or a project component_
+
+```cs
+// Gets the most recent 'map01' map
+Project project = new LocalProject(filesHere);
+Optional<ValidMapEntryCollection> map = project.GetMap("MAP01");
+if (map)
+    // Map exists, you can use it now to get the LINEDEFS, SIDEDEFS, NODES, ...etc entries
+```
+
+_2. Find the raw map entry by archive iteration_
+
+```cs
+// Gets the most recent 'map01' map
+Archive archive = ...;
+foreach (MapEntryCollection mapEntryCollection in new ArchiveMapIterator(archive))
+    // You have a raw map that may be corrupt! Take your own risk
+```
+
+Remember that this is a `MapEntryCollection`, not a `ValidMapEntryCollection` which means that there's no guarantee the data you get is valid. You will need to convert it to a valid map entry collection with:
+
+```cs
+ValidMapEntryCollection map = ValidMapEntryCollection.From(mapEntryCollection);
+```
