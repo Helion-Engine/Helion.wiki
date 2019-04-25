@@ -96,11 +96,11 @@ foreach (Entry entry in archive)
 
 This will visit everything _recursively_ so it will go to all the entries inside nested archives and folders.
 
-_I can't tell when I enter archives because the `EntryPath` is no longer correct, it only is relative to the top of the archive it belongs to!_
+* _I can't tell when I enter archives because the `EntryPath` is no longer correct, it only is relative to the top of the archive it belongs to!_
 
 This needs further discussion on if we want to append the full path to everything or not.
 
-_But I want access to the directories and archives, I need to visit every entry!_
+* _But I want access to the directories and archives, I need to visit every entry!_
 
 `Archive` inherits from `DirectoryEntry`, which means it exposes the `Folders` field and the `Entries` field. You can also use a `foreach` loop over them. This will give you everything you want, but you will be responsible for recursion. An example of this might be:
 
@@ -113,6 +113,6 @@ foreach (DirectoryEntry directoryEntry in archive.Folders)
     // Recurse on directoryEntry.Entries and directoryEntry.Folders
 ```
 
-_Why can't I just foreach and get dictionaries and archives in my iteration?_
+* _Why can't I just foreach and get dictionaries and archives in my iteration?_
 
 You could write your own iterator and place it in the `Entries/Tree/Archive/Iterator/` folder. It'd probably be easy to write your own and place it in there if you want it to do this (and might be a good TODO task!)
