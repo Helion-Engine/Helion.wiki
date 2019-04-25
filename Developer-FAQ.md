@@ -29,7 +29,7 @@ In terms of logging levels, they are as follows:
 | Debug | Things for debugging only. |
 | Trace | Only should be used when doing a temporary debugging session and are planned to be removed at some point. |
 
-## Getting-Archives-Loaded
+## Getting Archives Loaded
 
 You can do one of two things:
 
