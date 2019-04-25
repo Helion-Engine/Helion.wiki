@@ -144,5 +144,7 @@ foreach (MapEntryCollection mapEntryCollection in new ArchiveMapIterator(archive
 Remember that this is a `MapEntryCollection`, not a `ValidMapEntryCollection` which means that there's no guarantee the data you get is valid. You will need to convert it to a valid map entry collection with:
 
 ```cs
-ValidMapEntryCollection map = ValidMapEntryCollection.From(mapEntryCollection);
+Optional<ValidMapEntryCollection> map = ValidMapEntryCollection.From(mapEntryCollection);
+if (map)
+    // No corruption! Ready to use map.Value
 ```
