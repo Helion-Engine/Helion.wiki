@@ -54,7 +54,7 @@ A `Project` is an abstract class, and it's child implementations do different th
 List<string> archivesToLoad = { ... };
 LocalProject project = new LocalProject();
 if (project.Load(archivesToLoad))
-    // They all loaded, do stuff now!
+    // They all loaded, do stuff now with the 'project' object (ex: project.Resources...)
 ```
 
 A project gives you access to all of the project components, and the cached resources in the `Resources` field. This makes it easy to get all the indexed data since everything is usually available to you within 2-3 layers of object indirection.
