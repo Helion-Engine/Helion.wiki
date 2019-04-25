@@ -4,11 +4,11 @@
 * [Adding logging](#Adding-Logging)
 * [How to get wads/pk3s loaded and indexed](#Getting-Archives-Loaded)
 
-### Command Line Arguments
+## Command Line Arguments
 
 The command line arguments are located in the utility folder within the CommandLineArgs class. All the fields are documented with what kind of options are available. The library currently in use will make the fields annotated by `[Option]` attribute use the lower case version of the field name. It will also print out every command line argument option if you pass something wrong to it, so that's another way to view all the options.
 
-### Adding Logging
+## Adding Logging
 
 At the top of each class, you can add:
 
@@ -29,7 +29,7 @@ In terms of logging levels, they are as follows:
 | Debug | Things for debugging only. |
 | Trace | Only should be used when doing a temporary debugging session and are planned to be removed at some point. |
 
-### Getting-Archives-Loaded
+## Getting-Archives-Loaded
 
 You can do one of two things:
 
