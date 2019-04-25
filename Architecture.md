@@ -1,6 +1,7 @@
 # Architecture
 
 * [Main Goals](#Main-Goals)
+* [No nulls returned anywhere](#Null-Never-To-Be-Returned)
 * [Optional/Expected](#Optional-And-Expected)
 * [UpperString Class](#UpperString-Class)
 * [Archive And Entries](#Archive-And-Entries)
@@ -16,10 +17,81 @@
 
 Every topic listed here has had great thought put into it and almost certainly has been redone anywhere from 3-6x over the past 2-3 years. All of them some a particular problem or are a great way to modularize the application so that each class follows the [SOLID principles](https://en.wikipedia.org/wiki/SOLID).
 
+## Null Never To Be Returned
+
+Nulls are explicitly banned from being returned **and** passed to parameters, unless an argument makes an optional argument have a default value of null. All code should assume that every object is properly allocated. Having to do null pointer checks everywhere adds a significant amount of noise to the code and for no gain. As of C# 8.0, we will move to no-nullable types to make this an enforced rule.
+
+However in the mean time, nulls are not allowed anywhere except the one place above. To represent an element that is missing, you should use either `Optional` or `Expected` as seen below.
 
 ## Optional And Expected
 
-TODO
+While it is a ['Maybe monad from category theory](https://en.wikipedia.org/wiki/Monad_(functional_programming)#The_Maybe_monad), modern OOP/procedural languages have started adding it to their standard library. As of writing it doesn't appear to be in the C# standard library, so two classes were created to fill in this wrapper type. These are `Optional<>` and `Expected<,>`.
+
+**Optional** is a generic class that either holds a value or does not. It's purpose is to signify explicitly that an operation can fail, and if it does then the reasoning is obvious. For example, getting a value from a map that returns an empty optional means that the key is not present. This replaces the need for using null as a return value and also helps avoid making constructors that are 'half complete'.
+
+This has effectively stopped `NullPointerException`s and odd crashes in code when a value is not present in a library by forcing the author to check the result. The consequence of this is more robust code and clearer intent.
+
+Usage is simple:
+
+```cs
+Optional<int> result = SomeCalculationThatCanFail();
+if (result)
+    DoSomethingWith(result.Value);
+```
+
+Which is also equal to the following
+
+```cs
+if (result.HasValue)
+    // ...
+```
+
+but typing that out all the time would be very annoying, so the implicit bool operator was overloaded. Because of this, it is highly frowned upon to write the latter one above.
+
+Further, to facilitate functional programming and allowing some really neat things to be done or chained, there is the ability to map it from one optional to another. Suppose an integer was returned and you wanted to convert it into an optional string and return that. Your code would look like:
+
+```cs
+Optional<String> Func()
+{
+    Optional<int> result = SomeCalculationThatCanFail();
+    if (result)
+        return new Optional<string>(AnotherFunc(result.Value));
+    else
+        return Optional<string>.Empty();
+}
+```
+
+However we can instead do this:
+
+```cs
+Optional<String> Func()
+{
+    return SomeCalculationThatCanFail().Map(AnotherFunc);
+}
+```
+
+A lot of the methods on the `Optional` class allow for chaining, which means if anything fails along the way it'll keep passing the empty optional result along to the end, but if you have the result then it'll continue processing it. This significantly reduces the amount of code, for example:
+
+```cs
+Optional<Obj> someObj = MakeSomeExpensiveObject();
+if (!someObj)
+    return Optional<int>.Empty();
+
+Optional<string> someName = SomethingWithObject(someObj.Value);
+if (!someName)
+    return Optional<int>.Empty();
+
+Optional<int> result = OneMore(someName.Value);
+if (result)
+    return result.Value;
+return 0;
+```
+
+becomes
+
+```cs
+return MakeSomeExpensiveObject().Map(SomethingWithObject).Map(OneMore).ValueOr(0);
+```
 
 ## UpperString Class
 
