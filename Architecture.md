@@ -1,13 +1,19 @@
 # Architecture
 
 * [Main Goals](#Main-Goals)
+* [Optional/Expected](#Optional-And-Expected)
 * [Archive And Entries](#Archive-And-Entries)
 * [Entry Classification](#Entry-Classification)
 * [Project And Components](#Project-And-Components)
-* [Config](#Config)
+* [Resources](#Resources)
+* [Config Callbacks](#Config-Callbacks)
 * [What Every Folder Is Responsible For](#What-Every-Folder-Is-Responsible-For)
 
 ## Main Goals
+
+TODO
+
+## Optional And Expected
 
 TODO
 
@@ -23,7 +29,11 @@ TODO
 
 TODO
 
-## Config
+## Resources
+
+TODO
+
+## Config Callbacks
 
 TODO
 
