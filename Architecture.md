@@ -7,6 +7,8 @@
 * [Project And Components](#Project-And-Components)
 * [Resources](#Resources)
 * [Config Callbacks](#Config-Callbacks)
+* [BSP Architecture](#BSP-Architecture)
+* [Rendering Architecture](#Rendering-Architecture)
 * [What Every Folder Is Responsible For](#What-Every-Folder-Is-Responsible-For)
 
 ## Main Goals
@@ -34,6 +36,14 @@ TODO
 TODO
 
 ## Config Callbacks
+
+TODO
+
+## BSP Architecture
+
+TODO
+
+## Rendering Architecture
 
 TODO
 
