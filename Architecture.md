@@ -25,6 +25,8 @@ However in the mean time, nulls are not allowed anywhere except the one place ab
 
 ## Optional And Expected
 
+#### Optional
+
 While it is a ['Maybe monad' from category theory](https://en.wikipedia.org/wiki/Monad_(functional_programming)#The_Maybe_monad), modern OOP/procedural languages have started adding it to their standard library. As of writing it doesn't appear to be in the C# standard library, so two classes were created to fill in this wrapper type. These are `Optional<>` and `Expected<,>`.
 
 **Optional** is a generic class that either holds a value or does not. It's purpose is to signify explicitly that an operation can fail, and if it does then the reasoning is obvious. For example, getting a value from a map that returns an empty optional means that the key is not present. This replaces the need for using null as a return value and also helps avoid making constructors that are 'half complete'.
@@ -98,6 +100,10 @@ There are a lot of very useful methods in `Optional`, of which these are some:
 - `Then(func, elseFunc)` calls `func` if the optional has a value, or else calls `elseFunc` if empty. If no `elseFunc` is provided, then it does nothing if the optional is empty.
 - `ValueOr(value)` returns either the value in the optional, or the argument if the optional is empty.
 - `ValueOr(func)` returns either the value in the optional, or calls the function provided to get a new value. This will be lazily called, so you don't have to worry about the function being invoked if the optional has a value.
+
+#### Expected
+
+TODO
 
 ## UpperString Class
 
