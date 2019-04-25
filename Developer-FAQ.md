@@ -42,6 +42,7 @@ if (wad)
     // Use me!
 else
     log.Error("Failed to load wad from {0}", path);
+```
 
 The above however is primitive in the sense that it will not do any entry indexing and you will instead just have a bunch of entries on your hands. It would be up to you to get everything you need. If you want the entries processed into a better form then you must do the second option.
 
