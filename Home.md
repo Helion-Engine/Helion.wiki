@@ -2,8 +2,8 @@
 
 ## Reference pages
 
-- [Architecture](architecture/Architecture.md)
-- [Coding conventions](conventions/Conventions.md)
+- [Architecture](Architecture.md)
+- [Coding conventions](Conventions.md)
 
 ## Purpose
 
