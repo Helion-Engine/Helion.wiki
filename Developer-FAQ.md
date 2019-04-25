@@ -4,6 +4,7 @@
 * [Adding logging](#Adding-Logging)
 * [How to get wads/pk3s loaded and indexed](#Getting-Archives-Loaded)
 * [Getting specific entries in a project](#Getting-Entries-In-A-Project)
+* [How to iterate over entries in an archive](#Archive-Entry-Iteration)
 
 ## Command Line Arguments
 
@@ -64,7 +65,7 @@ A project gives you access to all of the project components, and the cached reso
 
 There are a few ways you can do this. Ask yourself which of the following questions suit you.
 
-_1. Do I want a specific entry by name (ex: `PLAYPAL`)?_
+_1. Do I want a specific entry by name (ex: `PLAYPAL`) which is going to get priority over all the other entries with the same name?_
 
 You can look it up from a project with `project.FindEntry("PLAYPAL")` or `project.FindEntryAs<PaletteEntry>("PLAYPAL").
 
@@ -72,7 +73,9 @@ _2. Do I want an entry from an archive?_
 
 If you want it from a specific archive instead of the entire project, you have to get the component that wraps the archive. If you are for example only loading one wad file, then it will be the first project component in the `Components` list for a project. You can access that with this unsafe code follows.
 
-```project.Components[0]```
+```cs
+project.Components[0]
+```
 
 _3. Do I want something that is tracked in an archive? Like `DECORATE` or `SNDINFO`? I only want the latest version of them for some archive_
 
@@ -81,3 +84,24 @@ Similar to the above, some of these fields are tracked already so you don't have
 ```cs
 project.Components[0].ResourceCache.DefinitionEntries.Decorate
 ```
+
+## Archive Entry Iteration
+
+The `Archive` class implements `IEnumerable<Entry>` so you can use it in a `foreach` loop. It will skip directories and archives (but will not skip the entries in an archive, so you will get all of them recursively!) and only give you the entries for the archive.
+
+_But I want access to the directories and archives, I need to visit every entry!_
+
+`Archive` inherits from `DirectoryEntry`, which means it exposes the `Folders` field and the `Entries` field. You can also use a `foreach` loop over them. This will give you everything you want, but you will be responsible for recursion. An example of this might be:
+
+```cs
+Archive archive = ...;
+
+foreach (Entry entry in archive.Entries)
+    // All the top level entries in the archive
+foreach (DirectoryEntry directoryEntry in archive.Folders)
+    // Recurse on directoryEntry.Entries and directoryEntry.Folders
+```
+
+_Why can't I just foreach and get dictionaries and archives in my iteration?_
+
+You could write your own iterator and place it in the `Entries/Tree/Archive/Iterator/` folder. It'd probably be easy to write your own and place it in there if you want it to do this (and might be a good TODO task!)
