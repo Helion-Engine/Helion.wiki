@@ -270,6 +270,8 @@ The vision of a project is to be able to allow people to quickly share work onli
 
 There is another benefit to this too. Each project component also has a version, which is important for large wads nowadays because there usually is a gigantic resource wad, and only the actor definitions are updated every so often. A painful thing in the past is when wad authors made users download the same 300mb wad over and over again for a a simple 1kb update. Versioning of project components will solve this because only the archives in the project components that are updated would require a version bump. This way, the archive manager that keeps your files up to date only needs to pull the elements that get updated.
 
+For example, suppose you have CORE.WAD and Decorate.pk3. If you make changes to Decorate.pk3, you publish it with a version bump. This will also bump the project version as well. All the server hosts and clients will update to the new version, but they will detect that CORE.WAD never updated since the version is the same. Therefore they will only download the small Decorate.pk3 file, which avoids pulling in the big bulky CORE.WAD file.
+
 #### Entry IDs, Project IDs, and Project Component IDs
 
 Unfortunately we cannot use a path to uniquely identify an entry, since wads have multiple resources with the same name. This means there needs to be some other way of identifying it. The current way that has been settled on this is to use an `EntryId`, which is a very thin struct that acts like a UUID. Right now it just implements a `ulong` as the identifier but its internals can change in the future.
