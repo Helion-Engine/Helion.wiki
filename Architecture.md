@@ -219,7 +219,31 @@ However in the future we will likely need multiple entry classifiers. Right now 
 
 ## Project And Components
 
-TODO
+It is required to have read and understand the [Archive And Entries](#Archive-And-Entries) section before reading this, as it is both the most critical part of the software application, and also built on top of archives and entries.
+
+In an attempt to keep the code modular and follow the [single responsibility principle](https://en.wikipedia.org/wiki/Single_responsibility_principle), there needed to be _something_ that cached all the data inside of an `Archive`. Bundling all of this cached information into the `Archive` class made it do way too much, so that needed to be extracted out and put into its own class. We also wanted some way to track metadata with an `Archive`, like who is the author of the file and when they made it and a bunch of other things that will be described soon. This led to the idea of a `Project` and a `ProjectComponent`.
+
+In short, a `Project` is a collection of `Archive`s. More informally, a `Project` is a glorified collection of PK3/wad files. It's more complex than that but seeing it as a structurally ordered series of archives is the main gist of its purpose.
+
+In the paragraph earlier we were talking about the concept of all this cached data and version information that we didn't put inside of an `Archive` because it bloated the class definition. All of this extra stuff and the archive itself belong to what is called a `ProjectComponent`.
+
+Each `Project` is made up of zero or more `ProjectComponent`s. To make this visual, lets assume we're going to make a project from A.wad, B.pk3, and C.pk3. Loading all of them would look like this:
+
+```
+Project
+|
++-------------------+----------------------+
+|                   |                      |
+ProjectComponent    ProjectComponent       ProjectComponent
+|                   |                      |
+Archive             Archive                Archive
+(A.wad)             (B.pk3)                (C.pk3)
+|                   |                      |
++LUMPA              +Maps----+MAP01.WAD    +LICENSE.TXT
++LUMPB              +hi.txt  +MAP02.WAD
++LUMPC              +yes.txt +MAP03.WAD
++LUMPD                       +MAP04.WAD
+```
 
 ## Resources
 
