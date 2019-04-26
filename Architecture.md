@@ -123,7 +123,7 @@ Optional<int> Func()
 }
 ```
 
-The above does allow you to return `null` and it will create an empty optional, but we use the explicit `Optional<Class>.Empty()` (or better, `Optional.Empty`) because if the function is ever changed to an object type, compilation will fail and the developer will be alerted to this... but if we started using `return null;` everywhere then the compiler would not catch this and would allow `null` to sneak into the codebase. This may not be an issue though when we migrate to C# 8.
+The above does allow you to return `null` and it will create an empty optional, but we use the explicit `Optional<Class>.Empty()` (or better, `Optional.Empty`) because if the function is ever changed to an a non-optional type (like the return type goes from `Optional<T>` to just `T`), compilation will fail and the developer will be alerted to this... but if we started using `return null;` everywhere then the compiler would not catch this and would allow `null` to sneak into the codebase. This may not be an issue though when we migrate to C# 8.
 
 #### Expected
 
