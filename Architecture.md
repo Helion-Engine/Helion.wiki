@@ -55,7 +55,13 @@ To create an empty result, you would call
 Optional<int>.Empty()
 ```
 
-and it will generate an empty optional for the generic type.
+but _preferably_ you'd use the non-generic helper class like so:
+
+```cs
+Optional.Empty
+```
+
+and it will generate an empty optional for the generic type. Sometimes you can't use the shorter version (in particular, when ternary is involved) so the explicit generic version of `Empty()` exists to help you there.
 
 Further, to facilitate functional programming and allowing some really neat things to be done or chained, there is the ability to map it from one optional to another. Suppose an integer was returned and you wanted to convert it into an optional string and return that. Your code would look like:
 
@@ -66,7 +72,7 @@ Optional<String> Func()
     if (result)
         return new Optional<string>(AnotherFunc(result.Value));
     else
-        return Optional<string>.Empty();
+        return Optional.Empty;
 }
 ```
 
@@ -84,11 +90,11 @@ A lot of the methods on the `Optional` class allow for chaining, which means if 
 ```cs
 Optional<Obj> someObj = MakeSomeExpensiveObject();
 if (!someObj)
-    return Optional<int>.Empty();
+    return Optional.Empty;
 
 Optional<string> someName = SomethingWithObject(someObj.Value);
 if (!someName)
-    return Optional<int>.Empty();
+    return Optional.Empty;
 
 Optional<int> result = OneMore(someName.Value);
 return result ? result.Value : 0;
@@ -117,7 +123,7 @@ Optional<int> Func()
 }
 ```
 
-The above does allow you to return `null` and it will create an empty optional, but we use the explicit `Optional<Class>.Empty()` because if the function is ever changed to an object type, compilation will fail and the developer will be alerted to this... but if we started using `return null;` everywhere then the compiler would not catch this and would allow `null` to sneak into the codebase. This may not be an issue though when we migrate to C# 8.
+The above does allow you to return `null` and it will create an empty optional, but we use the explicit `Optional<Class>.Empty()` (or better, `Optional.Empty`) because if the function is ever changed to an object type, compilation will fail and the developer will be alerted to this... but if we started using `return null;` everywhere then the compiler would not catch this and would allow `null` to sneak into the codebase. This may not be an issue though when we migrate to C# 8.
 
 #### Expected
 
