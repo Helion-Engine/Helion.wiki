@@ -265,9 +265,17 @@ The vision of a project is to be able to allow people to quickly share work onli
 
 **Use case:** Suppose you are making a duel wad. You might have 10 maps in it for version 1.0, and then add 2 more maps and want to bump the version to 1.1. Now you'd like to get all the hosts of your duel wad to update to the newest version, so you bump the version and then click a single button to publish your new wad to the 'cloud' infrastructure that we will have set up for users. Upon doing so, map hosts can then update to v1.1 for you without you having to ask anyone to do so. Clients also will then pull the new map version from the cloud in a very seamless way. This was (or, is) an irritating problem that came up on Zandronum in the past because certain clusters would do updates in a jagged way where one cluster would be on version `N + 1` while another would be on `N` and bouncing between a fixed and old version led to a bit of a jarring experience as all the fixed bugs from a version effectively returned until the old cluster was updated.
 
+There is another benefit to this too. Each project component also has a version, which is important for large wads nowadays because there usually is a gigantic resource wad, and only the actor definitions are updated every so often. A painful thing in the past is when wad authors made users download the same 300mb wad over and over again for a a simple 1kb update. Versioning of project components will solve this because only the archives in the project components that are updated would require a version bump. This way, the archive manager that keeps your files up to date only needs to pull the elements that get updated.
+
 #### Entry IDs, Project IDs, and Project Component IDs
 
-TODO
+Unfortunately we cannot use a path to uniquely identify an entry, since wads have multiple resources with the same name. This means there needs to be some other way of identifying it. The current way that has been settled on this is to use an `EntryId`, which is a very thin struct that acts like a UUID. Right now it just implements a `ulong` as the identifier but its internals can change in the future.
+
+When we want to uniquely reference an entry, it will have to be done by the `EntryID`.
+
+Right now there isn't much done in the way of entry ID generation, it's just a simple number that gets incremented every time a new ID is requested from an `EntryIdAllocator`. However in the future when we have client/server collaborative projects, it will be the server's job to allocate the IDs and send them over the network to the client (meaning the client will never allocate IDs).
+
+Projects also will have their own ID which will uniquely identify a project. This way we don't have to limit projects to having unique names either, as that may be an issue for existing wads in the idgames archive or the TSPG/dogsoft/whatever massive wad repositories that exist.
 
 ## Resources
 
