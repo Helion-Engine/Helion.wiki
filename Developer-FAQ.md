@@ -50,8 +50,7 @@ You can do one of two things:
 ```cs
 Expected<Wad, string> wad = Wad.FromFile(path);
 if (wad)
-    Wad loadedWad = wad.Value;
-    // Use me!
+    Wad loadedWad = wad.Value; // Use me!
 else
     log.Error("Failed to load wad from {0}", path);
 ```
@@ -63,7 +62,7 @@ The above however is primitive in the sense that it will not do any entry indexi
 A `Project` is an abstract class, and it's child implementations do different things depending on what you want. For the case of it being on your local machine, we can use a `LocalProject` for that.
 
 ```cs
-List<string> archivesToLoad = { ... };
+List<string> archivesToLoad = { "C:\MyFiles\MYWAD.WAD", "C:\MyFiles\stuff.pk3" };
 LocalProject project = new LocalProject();
 if (project.Load(archivesToLoad))
     // They all loaded, do stuff now with the 'project' object (ex: project.Resources...)
