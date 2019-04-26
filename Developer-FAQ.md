@@ -76,7 +76,7 @@ There are a few ways you can do this. Ask yourself which of the following questi
 
 _1. Do I want a specific entry by name (ex: `PLAYPAL`) which is going to get priority over all the other entries with the same name?_
 
-You can look it up from a project with `project.FindEntry("PLAYPAL")` or `project.FindEntryAs<PaletteEntry>("PLAYPAL").
+You can look it up from a project with `project.FindEntry("PLAYPAL")` or `project.FindEntryAs<PaletteEntry>("PLAYPAL")`.
 
 _2. Do I want an entry from an archive?_
 
