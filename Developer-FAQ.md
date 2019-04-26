@@ -146,7 +146,7 @@ _2. Find the raw map entry by archive iteration_
 // Gets the most recent 'map01' map
 Archive archive = ...;
 foreach (MapEntryCollection mapEntryCollection in new ArchiveMapIterator(archive))
-    // You have a raw map that may be corrupt! Take your own risk
+    // You have a raw map that may be corrupt! Use at your own risk!
 ```
 
 Remember that this is a `MapEntryCollection`, not a `ValidMapEntryCollection` which means that there's no guarantee the data you get is valid. You will need to convert it to a valid map entry collection with:
