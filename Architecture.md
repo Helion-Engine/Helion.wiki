@@ -251,7 +251,9 @@ A `ProjectComponent` in some ways is very similar to a `Project`, except it does
 
 In terms of adding and removing entries into an archive, we can't just grab the archive inside of a project component, insert the entry, and be done with it. Our cached data in the `Project` and `ProjectComponent` will go out of date. Since we have performance to care about and want to update in real time when an engine or map editor is running, all 3 layers (project, project component, and the archive) need to update when we add a new object. This means it will have to be implemented in one of two ways. At the time of writing, neither of these options has been decided on yet but it will almost certainly be one of them:
 
-1. We only expose entry addition/deletion in the `Project` class, to which we delete by an `EntryId` handle. It is then the job of the archive to update its data structures, and then request for the appropriate project component that owns the archive (which contains the entry we want to update) to update its cache, and then that project component will request for the archive to add it.
+1. We only expose entry addition/deletion in the `Project` class, to which we perform via some `EntryId` handle. It is the job of the `Archive` to update its data structures, and then request its parent `ProjectComponent` to update its cache, and then that project component will request its parent `Project` to update as well.
+
+or
 
 2. We will allow someone to directly add it to an archive, but then will provide some callback mechanism that will be invoked to let the owning project component know, and then have the project component let the owning archive know about the update.
 
