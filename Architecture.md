@@ -7,7 +7,6 @@
 * [Archive And Entries](#Archive-And-Entries)
 * [Entry Classification](#Entry-Classification)
 * [Project And Components](#Project-And-Components)
-* [Online Collaboration](#Online-Collaboration)
 * [Config Callbacks](#Config-Callbacks)
 * [What Every Folder Is Responsible For](#What-Every-Folder-Is-Responsible-For)
 
