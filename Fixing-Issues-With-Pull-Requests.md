@@ -28,7 +28,7 @@ git checkout -b cool-feature-name
 4. Commit and push your changes
 
 ```bash
-git commit -m "Message here!"
+git commit -m "Added cool new feature (fixes issue #578)"
 git push origin cool-feature-name
 ```
 
