@@ -210,13 +210,9 @@ Since archives in other resource editors are treated as an entry instead of a di
 
 Finally, it is an error for a wad to have one or more `DirectoryEntry` elements in it. Nothing strictly enforces this right now, but any saving/compilation of a wad file with any directory entries will have to alert the user that it cannot properly save, and will lose data in doing so (or flatten any child directories into the main wad directory).
 
-#### Recursive Building
-
-Due to how it is defined as a directed acyclic n-ary tree, this allows us to easily implement a recursive `ToBytes()` strategy which allows all implementing entry classes to write their own converter so that we can do an extremely easy compilation. This helps a lot in keeping the code clean and modular since each type can implement their own method of converting it to a series of bytes for being composed into a wad/pk3 entry collection.
-
 ## Entry Classification
 
-When an `Archive` is created (which is done from `Wad.FromFile(...)` or `Wad.FromData(...)`, same for `Pk3`) it has to have its entries classified. These are done through an `EntryClassifier` which has a job of going through every entry and figuring out exactly what type it is and then creating the entry type for it.
+When an `Archive` is created (which is done from `Wad.FromFile(...)` or `Wad.FromData(...)`, same for `Pk3`) it has to have its entries classified. These are done through an `EntryClassifier` which has a job of going through every lump/zip-entry and figuring out exactly what type it is and then creating the appropriate entry type for it. This means when it comes across a chunk of data that is a SIDEDEFS lump, it spits out a `SidedefsEntry`, or if it runs into a png image, it returns an `ImageEntry`.
 
 Classification is pretty simple, it just checks some common resource namespaces, then looks up common names, then extensions, and then tries some final few tricks to see if it can pin it to a known type before settling on an unknown type.
 
