@@ -195,6 +195,14 @@ The hierarchy is as follows:
   +-----+   +-----+
 ```
 
+Every entry in a wad or PK3 file need to have their own entry type. In the event that we cannot figure out what type it is, it is created as an `UnknownEntry`, which is our catch-all when we don't know.
+
+### Archives are considered an 'entry' instead of a 'directory'
+
+Since archives in other resource editors are treated as an entry instead of a directory, that means that they will be placed under the `directoryEntry.Entries` list instead of the `directoryEntry.Folders` list. Unfortunately this means that if you want to recursively traverse all the child entries, you need to go through all the child directory entries for a directory, and also scan through the child entries as well in case there are any archives.
+
+The reason it has been left that way is that there may be ordering issues in the future that we need to consider. For example, it may be the case that entries before an archive are overridden by any identically named entries in the archive after it. Another reason it has been left that way is that it's how existing resource editors treat it.
+
 ## Entry Classification
 
 TODO
