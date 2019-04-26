@@ -108,7 +108,7 @@ There are a lot of very useful methods in `Optional`, of which these are some:
 - `ValueOr(value)` returns either the value in the optional, or the argument if the optional is empty.
 - `ValueOr(func)` returns either the value in the optional, or calls the function provided to get a new value. This will be lazily called, so you don't have to worry about the function being invoked if the optional has a value.
 
-Finally as a convenience function, you can return values without needing to construct an optional (to save you typing):
+Also as a convenience, you can return values without needing to construct an optional (to save you typing):
 
 ```cs
 Optional<int> Func()
@@ -116,6 +116,8 @@ Optional<int> Func()
     return 5;
 }
 ```
+
+The above does allow you to return `null` and it will create an empty optional, but we use the explicit `Optional<Class>.Empty()` because if the function is ever changed to an object type, compilation will fail and the developer will be alerted to this... but if we started using `return null;` everywhere then the compiler would not catch this and would allow `null` to sneak into the codebase. This may not be an issue though when we migrate to C# 8.
 
 #### Expected
 
