@@ -265,7 +265,7 @@ Finally due to how things are set up, everything will be based around a `Project
 
 #### Why Versioning Exists On Project and Project Components
 
-The vision of a project is to be able to allow people to quickly share work online and update to new versions without having to constantly rename their files. This is a mechanism to facilitate this, very similar to how software language package managers deploy libraries.
+The vision of a project is to be able to allow people to quickly share work online and update to new versions without having to constantly rename their files. Versioning is a mechanism to facilitate this, and very similar to how software language package managers deploy libraries.
 
 **Use case:** Suppose you are making a duel wad. You might have 10 maps in it for version 1.0, and then add 2 more maps and want to bump the version to 1.1. Now you'd like to get all the hosts of your duel wad to update to the newest version, so you bump the version and then click a single button to publish your new wad to the 'cloud' infrastructure that we will have set up for users. Upon doing so, map hosts can then update to v1.1 for you without you having to ask anyone to do so. Clients also will then pull the new map version from the cloud in a very seamless way. This was (or, is) an irritating problem that came up on Zandronum in the past because certain clusters would do updates in a jagged way where one cluster would be on version `N + 1` while another would be on `N` and bouncing between a fixed and old version led to a bit of a jarring experience as all the fixed bugs from a version effectively returned until the old cluster was updated.
 
