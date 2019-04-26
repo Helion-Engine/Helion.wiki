@@ -164,6 +164,10 @@ For the purposes of this software, an `Entry` is a lump (or chunk of data with a
 
 The `Entry` class is an abstract base class for every other entry type in existence. The inheritance tree however is almost always 1 layer deep, so there's no massive hierarchies to traverse.
 
+The only exception to this rule is the `DirectoryEntry`, which is the only entry type that contains child directories and other entries. This makes a directory equivalent to a node in an directed acyclic n-ary tree. A directory entry does not contain any data, its only role is to represent a folder in a PK3 hierarchy.
+
+Finally, an `Archive` is what a PK3 or wad file is. It inherits from `DirectoryEntry` because it is a directory. This makes the Archive a 'top level' root node in any entry tree. However archives can be children to other archives, but for the purposes of this project we will have every entry tree always be rooted by an `Archive` object.
+
 The hierarchy is as follows:
 
 ```
