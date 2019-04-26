@@ -140,6 +140,8 @@ Expected<int, string> Something()
 
 This means you should not be using the same error type as the result type. There is not a known use case right now where the error type is the same as the return type, and it likely would be the case that the above would be a compilation error without it being able to resolve which implicit constructor to call.
 
+For usages, since this is essentially `Optional` with a reason for failure, the result tends to almost always be a string that is logged.
+
 ## UpperString Class
 
 A lot of references are made through strings that need to be upper case. Having an invariant that makes sure the strings being passed around are upper case helps avoid a ton of "need to .ToUpper()" this to be safe. From the C++ codebase, there were a significant amount of upper string safety nets built in which have been able to be eliminated.
