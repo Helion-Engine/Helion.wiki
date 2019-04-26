@@ -28,7 +28,7 @@ At the top of each class, you can add:
 private static readonly Logger log = LogManager.GetCurrentClassLogger();
 ```
 
-Which will enable logging with stuff like `log.Info("Path is {0}", path);` to be used.
+Which will enable logging with stuff like `log.Info("Path is {0}", path);` to be used. You _must not_ do interpolation on the string like `log.Info($"Path is {path}");` because that will cause string building to occur at runtime. Instead if you use placeholders like in the first example, messages that aren't logged (ex: debug, trace) will not have redundant creation for something we won't even log anyways.
 
 In terms of logging levels, they are as follows:
 
