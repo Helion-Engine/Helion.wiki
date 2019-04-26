@@ -202,7 +202,7 @@ The hierarchy is as follows:
   +-----+   +-----+
 ```
 
-Every entry in a wad or PK3 file need to have their own entry type. In the event that we cannot figure out what type it is, it is created as an `UnknownEntry`, which is our catch-all when we don't know.
+Every entry in an `Archive` needs to have their own entry type. In the event that we cannot figure out what type it is, it is created as an `UnknownEntry`, which is our catch-all when we don't know.
 
 #### Archives are considered an 'entry' instead of a 'directory'
 
