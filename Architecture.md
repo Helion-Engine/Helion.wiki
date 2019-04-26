@@ -197,19 +197,25 @@ The hierarchy is as follows:
 
 Every entry in a wad or PK3 file need to have their own entry type. In the event that we cannot figure out what type it is, it is created as an `UnknownEntry`, which is our catch-all when we don't know.
 
-### Archives are considered an 'entry' instead of a 'directory'
+#### Archives are considered an 'entry' instead of a 'directory'
 
 Since archives in other resource editors are treated as an entry instead of a directory, that means that they will be placed under the `directoryEntry.Entries` list instead of the `directoryEntry.Folders` list. Unfortunately this means that if you want to recursively traverse all the child entries, you need to go through all the child directory entries for a directory, and also scan through the child entries as well in case there are any archives.
 
 The reason it has been left that way is that there may be ordering issues in the future that we need to consider. For example, it may be the case that entries before an archive are overridden by any identically named entries in the archive after it. Another reason it has been left that way is that it's how existing resource editors treat it.
 
+Finally, it is an error for a wad to have one or more `DirectoryEntry` elements in it. Nothing strictly enforces this right now, but any saving/compilation of a wad file with any directory entries will have to alert the user that it cannot properly save, and will lose data in doing so (or flatten any child directories into the main wad directory).
+
+#### Recursive Building
+
+Due to how it is defined as a directed acyclic n-ary tree, this allows us to easily implement a recursive `ToBytes()` strategy which allows all implementing entry classes to write their own converter so that we can do an extremely easy compilation. This helps a lot in keeping the code clean and modular since each type can implement their own method of converting it to a series of bytes for being composed into a wad/pk3 entry collection.
+
 ## Entry Classification
 
 When an `Archive` is created (which is done from `Wad.FromFile(...)` or `Wad.FromData(...)`, same for `Pk3`) it has to have its entries classified. These are done through an `EntryClassifier` which has a job of going through every entry and figuring out exactly what type it is and then creating the entry type for it.
 
-Classification is pretty simple, it just checks some common resource namespaces, then looks up common names, then extensions, and then tries some final few tricks before settling on an unknown type.
+Classification is pretty simple, it just checks some common resource namespaces, then looks up common names, then extensions, and then tries some final few tricks to see if it can pin it to a known type before settling on an unknown type.
 
-However in the future we will likely need multiple entry classifiers. Right now we just index everything, but when we get around to server support we will not want to classify everything. Unfortunately `ImageEntry` and `PaletteImageEntry` objects contain the entire converted image/palette image inside of them, which takes up both a ton of processing time. We also will never use that on the server-side when hosting games through the engine, so likely some implementation in the future will ignore classifying these types to speed up loading time (as they will be considered an `UnknownEntry` and have no post-processing done).
+However in the future we will likely need multiple entry classifiers. Right now we just index everything, but when we get around to server support we will not want to classify everything. Unfortunately `ImageEntry` and `PaletteImageEntry` objects contain the entire converted image/palette image inside of them, which takes up processing time that it does not need to do. We also will never use that on the server-side when hosting games through the engine, so likely some implementation in the future will ignore classifying these types to speed up loading time (as they will be considered an `UnknownEntry` and have no post-processing done).
 
 ## Project And Components
 
