@@ -140,7 +140,7 @@ Expected<int, string> Something()
 
 This means you should not be using the same error type as the result type. There is not a known use case right now where the error type is the same as the return type, and it likely would be the case that the above would be a compilation error without it being able to resolve which implicit constructor to call.
 
-For usages, since this is essentially `Optional` with a reason for failure, the result tends to almost always be a string that is logged.
+For usages, since this is essentially `Optional` with a reason for failure, the result tends to almost always be a string that is logged. To access the error value (if it exists), you use `expected.Error`. The class also has the `expected.HasValue` property. Accessing the wrong value will probably give a null value and cause something very bad to happen if you try using that.
 
 ## UpperString Class
 
