@@ -50,6 +50,14 @@ if (result.HasValue)
 
 but typing that out all the time would be very annoying, so the implicit bool operator was overloaded. Because of this, it is highly frowned upon to write the latter one above.
 
+To create an empty result, you would call
+
+```cs
+Optional<int>.Empty()
+```
+
+and it will generate an empty optional for the generic type.
+
 Further, to facilitate functional programming and allowing some really neat things to be done or chained, there is the ability to map it from one optional to another. Suppose an integer was returned and you wanted to convert it into an optional string and return that. Your code would look like:
 
 ```cs
@@ -101,9 +109,18 @@ There are a lot of very useful methods in `Optional`, of which these are some:
 - `ValueOr(value)` returns either the value in the optional, or the argument if the optional is empty.
 - `ValueOr(func)` returns either the value in the optional, or calls the function provided to get a new value. This will be lazily called, so you don't have to worry about the function being invoked if the optional has a value.
 
+Finally as a convenience function, you can return values without needing to construct an optional (to save you typing):
+
+```cs
+Optional<int> Func()
+{
+    return 5;
+}
+```
+
 #### Expected
 
-TODO
+There are times when you want to return something as an 'error' result. This is what `Expected` is for.
 
 ## UpperString Class
 
