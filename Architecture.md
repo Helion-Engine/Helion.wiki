@@ -245,7 +245,29 @@ Archive (A.wad)     Archive (B.pk3)        Archive (C.pk3)
 +LUMPD                       +MAP04.WAD
 ```
 
-The project is more than just a collection of archives, it also tracks the data and caches them for easy access, and allows listeners to register for events.
+The project is more than just a collection of archives, it also tracks the data and caches them for easy access, and allows listeners to register for events. There is a lot of things that are managed by a `Project` object, and it has to manage them without becoming a hyper-inflated god object. For this reason, a project object has a series of managers under it (like an ImageManager, SpriteRotationManager, etc) for the lack of a better suffix. All of these are responsible for maintaining the most recent state when new entries are added or entries are deleted. In summary, a project needs to also be a manager of all of its resources under it so any consumers of data (such as an engine, map editor, and resource editor) are able to do things with the most up to date information.
+
+A `ProjectComponent` in some ways is very similar to a `Project`, except it doesn't index as much information. Its goal is to collect things that the parent project is going to use, but do no post-processing any of the data. For example, a project component that wraps around a wad will not be taking palette images and converting them into RGBA images. That is a job for the `ImageManager` inside of the project object.
+
+In terms of adding and removing entries into an archive, we can't just grab the archive inside of a project component and shove in the archive. Since we have performance to care about and want to update in real time when an engine or map editor is running, all 3 layers (project, project component, and the archive) need to update when we add a new object. This means it will have to be implemented in one of two ways. At the time of writing, neither of these options has been decided on yet but it will almost certainly be one of them:
+
+1. We only expose entry addition/deletion in the `Project` class, to which we delete by an `EntryId` handle. It is then the job of the archive to update its data structures, and then request for the appropriate project component that owns the archive (which contains the entry we want to update) to update its cache, and then that project component will request for the archive to add it.
+
+2. We will allow someone to directly add it to an archive, but then will provide some callback mechanism that will be invoked to let the owning project component know, and then have the project component let the owning archive know about the update.
+
+The most critical and important part of this project is making sure that cached values do not go stale. We also need to make sure there is a robust 'entry priority' system in place which can quickly determine when one entry is newer than another. For example, suppose an image is updated... if some entry in an archive that is loaded after it in the project exists with the same name and same namespace, then we definitely do not want to tell the GPU or engines to waste precious time updating their images when it shouldn't be (as the more recent image will take precedence over it always, which is how all other ports work right now).
+
+Finally due to how things are set up, everything will be based around a `Project`. When an engine wants to play a single wad then it will load a project with the wad it wants to play. The engine will hook into the `Project` object and render/generate the world from the data it contains. This allows the engine to avoid a ton of work by using all the heavy lifting done by the `Project` class, essentially making the engine a thin layer that adds world simulation and physics around a project.
+
+#### Why Versioning Exists On Project and Project Components
+
+The vision of a project is to be able to allow people to quickly share work online and update to new versions without having to constantly rename their files. This is a mechanism to facilitate this, very similar to how software language package managers deploy libraries.
+
+**Use case:** Suppose you are making a duel wad. You might have 10 maps in it for version 1.0, and then add 2 more maps and want to bump the version to 1.1. Now you'd like to get all the hosts of your duel wad to update to the newest version, so you bump the version and then click a single button to publish your new wad to the 'cloud' infrastructure that we will have set up for users. Upon doing so, map hosts can then update to v1.1 for you without you having to ask anyone to do so. Clients also will then pull the new map version from the cloud in a very seamless way. This was (or, is) an irritating problem that came up on Zandronum in the past because certain clusters would do updates in a jagged way where one cluster would be on version `N + 1` while another would be on `N` and bouncing between a fixed and old version led to a bit of a jarring experience as all the fixed bugs from a version effectively returned until the old cluster was updated.
+
+#### Entry IDs, Project IDs, and Project Component IDs
+
+TODO
 
 ## Resources
 
