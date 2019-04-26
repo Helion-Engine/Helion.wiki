@@ -151,7 +151,7 @@ For usages, since this is essentially `Optional` with a reason for failure, the 
 
 ## UpperString Class
 
-A lot of references are made through strings that need to be upper case. Having an invariant that makes sure the strings being passed around are upper case helps avoid a ton of "need to .ToUpper()" this to be safe. From the C++ codebase, there were a significant amount of upper string safety nets built in which have been able to be eliminated.
+A lot of references are made through strings that need to be upper case. Having an invariant that makes sure the strings being passed around are upper case helps avoid a ton of "need to .ToUpper()" this to be safe. From the C++ codebase, there were a significant amount of upper string safety nets built in which have been able to be eliminated. By this I mean there were many redundant upper string conversions calls to stuff that was already an uppercased string, but for safe programming practice it had to be assumed it could accidentally be lower. This did in fact show up in the profiler a little bit, so I carried the fix with me to C#.
 
 This class allows easy assignment of a string and passing it around without ever needing to call ToUpper:
 
