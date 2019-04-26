@@ -4,6 +4,7 @@
 
 - [Architecture](https://github.com/WChrisK/Helion/wiki/Architecture)
 - [Developer FAQ](https://github.com/WChrisK/Helion/wiki/Developer-FAQ)
+- [Pull Request/Feature Branching](https://github.com/WChrisK/Helion/wiki/Fixing-Issues-With-Pull-Requests)
 - [Coding conventions](https://github.com/WChrisK/Helion/wiki/Coding-Conventions)
 
 ## Purpose
