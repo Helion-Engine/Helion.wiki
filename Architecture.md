@@ -308,6 +308,7 @@ This assumes the config file outlives all of the objects it is attached to (whic
   * **Component**: Contains the implementations of a project component.
   * **Impl**: Short for 'implementation', this is where all the different project implementations go. We will have at least 3, which are 'local' for purely offline, 'client' for a client that connects to a server for collaboration, and a 'server' which hosts collaboration.
     * **Local**: The implementation of a project that is purely offline and never connects. It grabs all its archive data from the hard drive.
+  * **Resources**: Contain the resource trackers that manage all the resources for a project (the _actual_ resources are found in the top level Resources/ folder).
 * **Resources**: Where all the resources go that make up entries. This is for things like sndinfo, decorate, pnames, etc.
   * **Definitions**: A definition file is either a binary or text-based entry that makes up some dynamic component of a game. An example of this would be things like decorate.
   * **Images**: Contains the image manager for all image resources.
