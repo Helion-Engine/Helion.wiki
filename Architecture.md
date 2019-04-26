@@ -26,7 +26,7 @@ However in the mean time, nulls are not allowed anywhere except the one place ab
 
 #### Optional
 
-While it is a ['Maybe monad' from category theory](https://en.wikipedia.org/wiki/Monad_(functional_programming)#The_Maybe_monad), modern OOP/procedural languages have started adding it to their standard library. As of writing it doesn't appear to be in the C# standard library, so two classes were created to fill in this wrapper type. These are `Optional<>` and `Expected<,>`.
+While it is a ['Maybe monad' from category theory](https://en.wikipedia.org/wiki/Monad_(functional_programming)#The_Maybe_monad) which comes up in functional programming, modern OOP/procedural languages have started adding the `Optional` class to their standard library. As of writing it doesn't appear to be in the C# standard library (but is in many other languages right now!), so two classes were created to fill in this wrapper type. These are `Optional<>` and `Expected<,>`.
 
 **Optional** is a generic class that either holds a value or does not. It's purpose is to signify explicitly that an operation can fail, and if it does then the reasoning is obvious. For example, getting a value from a map that returns an empty optional means that the key is not present. This replaces the need for using null as a return value and also helps avoid making constructors that are 'half complete'.
 
