@@ -1,5 +1,3 @@
-# Fixing Issues With Pull Requests
-
 When you are going to fix an issue, you need to the following things. Before you do anything, make sure you have forked, cloned, and set your upstream as follows
 
 ```bash
