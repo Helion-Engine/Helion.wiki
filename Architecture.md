@@ -208,8 +208,6 @@ Every entry in an `Archive` needs to have their own entry type. In the event tha
 
 Since archives in other resource editors are treated as an entry instead of a directory, that means that they will be placed under the `directoryEntry.Entries` list instead of the `directoryEntry.Folders` list. Unfortunately this means that if you want to recursively traverse all the child entries, you need to go through all the child directory entries for a directory, and also scan through the child entries as well in case there are any archives.
 
-The reason it has been left that way is that there may be ordering issues in the future that we need to consider. For example, it may be the case that entries before an archive are overridden by any identically named entries in the archive after it. Another reason it has been left that way is that it's how existing resource editors treat it.
-
 Finally, it is an error for a wad to have one or more `DirectoryEntry` elements in it. Nothing strictly enforces this right now, but any saving/compilation of a wad file with any directory entries will have to alert the user that it cannot properly save, and will lose data in doing so (or flatten any child directories into the main wad directory).
 
 #### Recursive Building
