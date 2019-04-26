@@ -156,3 +156,5 @@ Optional<ValidMapEntryCollection> map = ValidMapEntryCollection.From(mapEntryCol
 if (map)
     // No corruption! Ready to use map.Value
 ```
+
+This means that the map data is all valid and you can safely use it without running into exceptions. You should never use a `MapEntryCollection` unless you know exactly what you are doing because there are no invariants associated with it.
