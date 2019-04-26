@@ -291,4 +291,28 @@ This assumes the config file outlives all of the objects it is attached to (whic
 
 ## What Every Folder Is Responsible For
 
-TODO
+* Entries
+  * Tree
+    * Archive
+	  * Iterator
+	  * Locator
+  * Types 
+* Graphics
+  * Fonts
+  * Palette
+  * String
+* Map
+  * Entries
+  * Enums
+* Project
+  * Component
+  * Impl
+    * Local
+  * Resources
+    * Definitions
+	* Images
+	* Sprites
+* Util
+  * Container
+  * Extensions
+  * Geometry
