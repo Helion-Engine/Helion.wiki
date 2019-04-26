@@ -120,11 +120,41 @@ Optional<int> Func()
 
 #### Expected
 
-There are times when you want to return something as an 'error' result. This is what `Expected` is for.
+There are times when you want to return something as an 'error' result. This is what `Expected` is for. For probably all of the code so far, the error type that is returned is a `string`, similar to:
+
+```cs
+Expected<Map, string> = GetMap("MAP01");
+```
+
+There is not much more that needs to be said because `Optional` above covers all of the methods that are on this class as well. The only thing you need to know is that you can return by either error type or result type, so this is fair game:
+
+```cs
+Expected<int, string> Something()
+{
+    if (someVar == 2)
+        return 5;
+    else
+        return "oh no!";
+}
+```
+
+This means you should not be using the same error type as the result type. There is not a known use case right now where the error type is the same as the return type, and it likely would be the case that the above would be a compilation error without it being able to resolve which implicit constructor to call.
 
 ## UpperString Class
 
-TODO
+A lot of references are made through strings that need to be upper case. Having an invariant that makes sure the strings being passed around are upper case helps avoid a ton of "need to .ToUpper()" this to be safe. From the C++ codebase, there were a significant amount of upper string safety nets built in which have been able to be eliminated.
+
+This class allows easy assignment of a string and passing it around without ever needing to call ToUpper:
+
+```cs
+string s = "some string";
+UpperString upper = s;
+UpperString literal = "hello";
+```
+
+This becomes a big help with respect to the renderer where a lot of string references are made that now use `UpperString`.
+
+A primary reason this was created as well is that there are mistakes in certain core archives that have all upper case texture names, but sometimes a map has a lower case texture name as a mistake. This has led to some frustrating bug hunting only to find it was because the engine code didn't sanitize the strings. After using this class, there will be no need to worry about this anymore as all lump names are set to `UpperString`.
 
 ## Archive And Entries
 
