@@ -160,7 +160,9 @@ A primary reason this was created as well is that there are mistakes in certain 
 
 ## Archive And Entries
 
-For the purposes of this software, an `Entry` is a lump (or chunk of data with a name) in a wad file, or a zip entry inside of a zip file (or PK3 file). An entry is an abstract wrapper around this kind of data but offers more functionality than just being a glorified data container. Entries contain more information like what namespace they are in, the `EntryPath` to their location (which is a folder list, name, and extension container).
+For the purposes of this software, an `Entry` is a lump in a wad file, or a zip entry inside of a zip file (or PK3 file). 
+
+For software purposes, an `Entry` is also an abstract wrapper around a byte array but offers more functionality than just being a glorified data container. Entries contain more information like what namespace they are in (ex: Global, Textures, Sprite, etc), the `EntryPath` to their location (which is a folder list, name, and extension container).
 
 The `Entry` class is an abstract base class for every other entry type in existence. The inheritance tree however is almost always 1 layer deep, so there's no massive hierarchies to traverse.
 
