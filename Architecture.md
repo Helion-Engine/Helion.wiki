@@ -10,8 +10,6 @@
 * [Resources](#Resources)
 * [Online Collaboration](#Online-Collaboration)
 * [Config Callbacks](#Config-Callbacks)
-* [BSP Architecture](#BSP-Architecture)
-* [Rendering Architecture](#Rendering-Architecture)
 * [What Every Folder Is Responsible For](#What-Every-Folder-Is-Responsible-For)
 
 ## Main Goals
