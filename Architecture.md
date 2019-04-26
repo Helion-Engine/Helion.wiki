@@ -205,7 +205,11 @@ The reason it has been left that way is that there may be ordering issues in the
 
 ## Entry Classification
 
-TODO
+When an `Archive` is created (which is done from `Wad.FromFile(...)` or `Wad.FromData(...)`, same for `Pk3`) it has to have its entries classified. These are done through an `EntryClassifier` which has a job of going through every entry and figuring out exactly what type it is and then creating the entry type for it.
+
+Classification is pretty simple, it just checks some common resource namespaces, then looks up common names, then extensions, and then tries some final few tricks before settling on an unknown type.
+
+However in the future we will likely need multiple entry classifiers. Right now we just index everything, but when we get around to server support we will not want to classify everything. Unfortunately `ImageEntry` and `PaletteImageEntry` objects contain the entire converted image/palette image inside of them, which takes up both a ton of processing time. We also will never use that on the server-side when hosting games through the engine, so likely some implementation in the future will ignore classifying these types to speed up loading time (as they will be considered an `UnknownEntry` and have no post-processing done).
 
 ## Project And Components
 
