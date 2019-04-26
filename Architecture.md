@@ -277,25 +277,19 @@ Right now there isn't much done in the way of entry ID generation, it's just a s
 
 Projects also will have their own ID which will uniquely identify a project. This way we don't have to limit projects to having unique names either, as that may be an issue for existing wads in the idgames archive or the TSPG/dogsoft/whatever massive wad repositories that exist.
 
-## Resources
-
-TODO
-
-## Online Collaboration
-
-TODO
-
 ## Config Callbacks
 
-TODO
+Avoiding global variables is really important. This includes the config file! However one of the big problems is that we'd like to cache the results of the config file so that we don't have to keep re-checking it every time. For example, we'll most likely have a `Dictionary` of some sort that maps keys to input. However that dictionary would go out of date if the config was updated, so this makes it a problem for us.
 
-## BSP Architecture
+What about changing rendering values? Suppose we want to go from "nearest" filtering to "bilinear", what then? Right now every other competing port has the config being a global variable that has a function which will intrusively go into the renderer and change/invalidate things. This means that their implementation requires the renderer to be a single object because their config implementation needs to be able to go into the renderer and update it.
 
-TODO
+This is bad for us because we will need multiple rendering instances. We can't do it the way that other ports do it without resigning ourselves to singletons, and not only is that bad from a modular software design point of view since it's effectively a global variable, but it greatly ruins the modularity of multiple renderers that will be instantiated for both the engine and map editor.
 
-## Rendering Architecture
+The solution to this is to have each field in a config have a callback that can be registered from.
 
-TODO
+For example, suppose we have a renderer that wants to update its texture filters when updated from some config. All we do is have the config get passed into the renderer constructor, and register on the filtering field to be notified when it updates. This means if the user changes their filtering variable, it will invoke some callback method on the renderer which will get the new value and can then update appropriately. Finally on destruction of the renderer object, it will unregister itself from the console.
+
+This assumes the config file outlives all of the objects it is attached to (which right now it does). If needed, it would not be hard to make a config upon destruction to notify all of its registered callers that it is terminating and to manually unhook.
 
 ## What Every Folder Is Responsible For
 
