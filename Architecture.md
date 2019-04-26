@@ -216,7 +216,7 @@ When an `Archive` is created (which is done from `Wad.FromFile(...)` or `Wad.Fro
 
 Classification is pretty simple, it just checks some common resource namespaces, then looks up common names, then extensions, and then tries some final few tricks to see if it can pin it to a known type before settling on an unknown type.
 
-However in the future we will likely need multiple entry classifiers. Right now we just index everything, but when we get around to server support we will not want to classify everything. Unfortunately `ImageEntry` and `PaletteImageEntry` objects contain the entire converted image/palette image inside of them, which takes up processing time that it does not need to do. We also will never use that on the server-side when hosting games through the engine, so likely some implementation in the future will ignore classifying these types to speed up loading time (as they will be considered an `UnknownEntry` and have no post-processing done).
+However in the future we will likely need multiple entry classifiers. Right now we only have one implementation of the entry classifier, but when we get around to server support we will not want to classify everything. Unfortunately `ImageEntry` and `PaletteImageEntry` objects contain the entire converted image/palette image inside of them, which takes up processing time that it does not need to do. We also will never use that on the server-side when hosting games through the engine, so likely some implementation in the future will ignore classifying these types to speed up loading time (as they will be considered an `UnknownEntry` and have no post-processing done).
 
 ## Project And Components
 
