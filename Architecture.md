@@ -291,28 +291,28 @@ This assumes the config file outlives all of the objects it is attached to (whic
 
 ## What Every Folder Is Responsible For
 
-* Entries
-  * Tree
-    * Archive
-	  * Iterator
-	  * Locator
-  * Types 
-* Graphics
-  * Fonts
-  * Palette
-  * String
-* Map
-  * Entries
-  * Enums
-* Project
-  * Component
-  * Impl
-    * Local
-  * Resources
-    * Definitions
-	* Images
-	* Sprites
-* Util
-  * Container
-  * Extensions
-  * Geometry
+* **Entries**: Houses the top level components for entries, such as the Entry class, EntryID, EntryClassifier, EntryIdAllocators, EntryPath, and anything else that is core to an `Entry`.
+  * **Tree**: Contains the entries that make up the node structure of the tree, which include the `DirectoryEntry` and its children data structures which contain the entries and other directories.
+    * **Archive**: Contains the Archive abstraction and the Wad/Pk3 implementations
+	  * **Iterator**: Where all the archive entry iterators go (ex: generic entry iterator, map iterator, etc).
+	  * **Locator** Implementations that locate archives. Right now there is only the file system one, but in the future we'll need a locator that connects to servers and pulls resources for collaborion
+  * **Types**: The folder for all of the `Entry` specialization types
+* **Graphics**: Anything that has to do with images, but _not_ rendering.
+  * **Fonts**: Self explanatory name. Note that the fonts and glyphs are our own implementation.
+  * **Palette**: Anything related to the palette indices from classic games.
+  * **String**: All the data structures for having colored strings in games, and custom parsers of strings to support this.
+* **Map**: Contains map related data structures. This is intended primarily for the editor, with the exception of the Entries folder.
+  * **Entries**: The folder that contains entry specific conversions (ex: collections of VERTEXES/SEGS/NODES/etc).
+  * **Enums**: All the different enumerated information for maps, like thing flags, line flags, action specials... etc.
+* **Project**: Contains the implementations of a project and it's abstractions.
+  * **Component**: Contains the implementations of a project component.
+  * **Impl**: Short for 'implementation', this is where all the different project implementations go. We will have at least 3, which are 'local' for purely offline, 'client' for a client that connects to a server for collaboration, and a 'server' which hosts collaboration.
+    * **Local**: The implementation of a project that is purely offline and never connects. It grabs all its archive data from the hard drive.
+* **Resources**: Where all the resources go that make up entries. This is for things like sndinfo, decorate, pnames, etc.
+  * **Definitions**: A definition file is either a binary or text-based entry that makes up some dynamic component of a game. An example of this would be things like decorate.
+  * **Images**: Contains the image manager for all image resources.
+  * **Sprites**: Contains a sprite rotation manager which indexes all the sprite rotations safely.
+* **Util**: All utility things which don't have a well defined home elsewhere go in here. This includes - but is not limited to - things like assertions, exceptions, and math.
+  * **Container**: Anything that is a custom data structure for containing things. By data structure we mean the actual formal definition, things like a hash table, skiplist, Fibonacci heap, and so on.
+  * **Extensions**: All implementations that extend classes go in here.
+  * **Geometry**: For all math related stuff, which primarily are geometric components.
