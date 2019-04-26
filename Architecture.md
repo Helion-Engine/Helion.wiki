@@ -8,6 +8,7 @@
 * [Entry Classification](#Entry-Classification)
 * [Project And Components](#Project-And-Components)
 * [Resources](#Resources)
+* [Online Collaboration](#Online-Collaboration)
 * [Config Callbacks](#Config-Callbacks)
 * [BSP Architecture](#BSP-Architecture)
 * [Rendering Architecture](#Rendering-Architecture)
@@ -244,7 +245,13 @@ Archive (A.wad)     Archive (B.pk3)        Archive (C.pk3)
 +LUMPD                       +MAP04.WAD
 ```
 
+The project is more than just a collection of archives, it also tracks the data and caches them for easy access, and allows listeners to register for events.
+
 ## Resources
+
+TODO
+
+## Online Collaboration
 
 TODO
 
