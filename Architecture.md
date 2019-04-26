@@ -236,8 +236,7 @@ Project
 |                   |                      |
 ProjectComponent    ProjectComponent       ProjectComponent
 |                   |                      |
-Archive             Archive                Archive
-(A.wad)             (B.pk3)                (C.pk3)
+Archive (A.wad)     Archive (B.pk3)        Archive (C.pk3)
 |                   |                      |
 +LUMPA              +Maps----+MAP01.WAD    +LICENSE.TXT
 +LUMPB              +hi.txt  +MAP02.WAD
