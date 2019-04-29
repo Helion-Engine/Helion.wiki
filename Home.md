@@ -2,6 +2,7 @@
 
 ## Reference pages
 
+- [Issue Tags](https://github.com/WChrisK/Helion/wiki/Issue-Tags)
 - [Architecture](https://github.com/WChrisK/Helion/wiki/Architecture)
 - [Developer FAQ](https://github.com/WChrisK/Helion/wiki/Developer-FAQ)
 - [Pull Request/Feature Branching](https://github.com/WChrisK/Helion/wiki/Fixing-Issues-With-Pull-Requests)
