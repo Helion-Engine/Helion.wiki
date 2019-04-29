@@ -15,13 +15,13 @@ This ranges from 1-10, where 1 is very easy and you don't need to know much, and
 
 The time tag ranges as follows:
 
-- 1: 5-15 minutes
-- 2: 15-30 minutes
-- 3: 30-60 minutes
-- 4: 1-2 hours
-- 5: 2-6 hours
-- 6: 8+ hours
-- 7: A day
-- 8: 2 days
-- 9: 3-7 days
-- 10: A week or more
+- **Time 1:** 5-15 minutes
+- **Time 2:** 15-30 minutes
+- **Time 3:** 30-60 minutes
+- **Time 4:** 1-2 hours
+- **Time 5:** 2-6 hours
+- **Time 6:** 8+ hours
+- **Time 7:** A day
+- **Time 8:** 2 days
+- **Time 9:** 3-7 days
+- **Time 10:** A week or more
