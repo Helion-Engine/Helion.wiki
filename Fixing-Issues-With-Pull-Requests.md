@@ -32,11 +32,12 @@ git push origin cool-feature-name
 
 5. Make the pull request from the main repository
 
-6. Eventually after its accepted, you will want to pull the master branch into your master
+6. Eventually after its accepted, you will want to pull the master branch into your master (and then push it to your main branch)
 
 ```bash
 git checkout master
 git pull upstream master
+git push origin master
 ```
 
 7. Delete the branch from your local/remote
