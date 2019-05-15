@@ -7,6 +7,6 @@ For installation of the components needed for the engine (at the time of writing
 
 and it is also recommended to get (for code cleanliness purposes):
 
-3. [Sonarlint](https://www.sonarlint.org/)
+5. [Sonarlint](https://www.sonarlint.org/)
 
 This project supports .NET Core 3.0 (via .NET Standard 2.1), and .NET Framework 4.8.
