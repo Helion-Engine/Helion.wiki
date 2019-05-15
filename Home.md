@@ -2,6 +2,7 @@
 
 ## Reference pages
 
+- [IDE Installation](https://github.com/WChrisK/Helion/wiki/IDE-Installation)
 - [Issue Tags](https://github.com/WChrisK/Helion/wiki/Issue-Tags)
 - [Architecture](https://github.com/WChrisK/Helion/wiki/Architecture)
 - [Developer FAQ](https://github.com/WChrisK/Helion/wiki/Developer-FAQ)
