@@ -2,7 +2,7 @@
 
 * [Main Goals](#Main-Goals)
 * [No Nulls Returned Anywhere](#Null-Never-To-Be-Returned)
-* [Optional/Expected](#Optional-And-Expected)
+* [Expected](#Expected)
 * [UpperString Class](#UpperString-Class)
 * [Archive And Entries](#Archive-And-Entries)
 * [Entry Classification](#Entry-Classification)
@@ -20,121 +20,19 @@ Nulls are explicitly banned from being returned **and** passed to parameters, un
 
 However in the mean time, nulls are not allowed anywhere except the one place above. To represent an element that is missing, you should use either `Optional` or `Expected` as seen below.
 
-## Optional And Expected
+## Expected
 
-#### Optional
-
-While it is a ['Maybe monad' from category theory](https://en.wikipedia.org/wiki/Monad_(functional_programming)#The_Maybe_monad) which comes up in functional programming, modern OOP/procedural languages have started adding the `Optional` class to their standard library. As of writing it doesn't appear to be in the C# standard library (but is in many other languages right now!), so two classes were created to fill in this wrapper type. These are `Optional<>` and `Expected<,>`.
-
-**Optional** is a generic class that either holds a value or does not. It's purpose is to signify explicitly that an operation can fail, and if it does then the reasoning is obvious. For example, getting a value from a map that returns an empty optional means that the key is not present. This replaces the need for using null as a return value and also helps avoid making constructors that are 'half complete'.
-
-This has effectively stopped `NullPointerException`s and odd crashes in code when a value is not present in a library by forcing the author to check the result. The consequence of this is more robust code and clearer intent.
-
-Usage is simple:
+While it is a ['Maybe monad' from category theory](https://en.wikipedia.org/wiki/Monad_(functional_programming)#The_Maybe_monad) which comes up in functional programming, modern OOP/procedural languages have started adding the `Optional` class to their standard library. There are times when you want to return something as an 'error' result. This is what `Expected` is for. For probably all of the code so far, the error type that is returned is a `string`, similar to:
 
 ```cs
-Optional<int> result = SomeCalculationThatCanFail();
-if (result)
-    DoSomethingWith(result.Value);
+Expected<Map> = GetMap("MAP01"); // Implicit error type of 'string'
+Expected<Map, MyErrorType> = GetMap("MAP01"); // If we want MyErrorType instead of 'string'
 ```
 
-Which is also equal to the following
+You can do things without having to instantiate values (making it easy to read):
 
 ```cs
-if (result.HasValue)
-    // ...
-```
-
-but typing that out all the time would be very annoying, so the implicit bool operator was overloaded. Because of this, it is highly frowned upon to write the latter one above.
-
-To create an empty result, you would call
-
-```cs
-Optional<int>.Empty()
-```
-
-but _preferably_ you'd use the non-generic helper class like so:
-
-```cs
-Optional.Empty
-```
-
-and it will generate an empty optional for the generic type. Sometimes you can't use the shorter version (in particular, when ternary is involved) so the explicit generic version of `Empty()` exists to help you there.
-
-Further, to facilitate functional programming and allowing some really neat things to be done or chained, there is the ability to map it from one optional to another. Suppose an integer was returned and you wanted to convert it into an optional string and return that. Your code would look like:
-
-```cs
-Optional<String> Func()
-{
-    Optional<int> result = SomeCalculationThatCanFail();
-    if (result)
-        return new Optional<string>(AnotherFunc(result.Value));
-    else
-        return Optional.Empty;
-}
-```
-
-However we can instead do this:
-
-```cs
-Optional<String> Func()
-{
-    return SomeCalculationThatCanFail().Map(AnotherFunc);
-}
-```
-
-A lot of the methods on the `Optional` class allow for chaining, which means if anything fails along the way it'll keep passing the empty optional result along to the end, but if you have the result then it'll continue processing it. This significantly reduces the amount of code, for example:
-
-```cs
-Optional<Obj> someObj = MakeSomeExpensiveObject();
-if (!someObj)
-    return Optional.Empty;
-
-Optional<string> someName = SomethingWithObject(someObj.Value);
-if (!someName)
-    return Optional.Empty;
-
-Optional<int> result = OneMore(someName.Value);
-return result ? result.Value : 0;
-```
-
-becomes
-
-```cs
-return MakeSomeExpensiveObject().Map(SomethingWithObject).Map(OneMore).ValueOr(0);
-```
-
-There are a lot of very useful methods in `Optional`, of which these are some:
-
-- `Map<V>(func)` takes a function that converts the optional to another type (ex: `Optional<A> -> Optional<B>`), or if the value is missing in the optional then it'll return an empty optional.
-- `MapValueOr(func, defaultVal)` converts an optional with a value into another value of another type, or returns the default value if the optional is empty. This is for converting it into a concrete value.
-- `Then(func, elseFunc)` calls `func` if the optional has a value, or else calls `elseFunc` if empty. If no `elseFunc` is provided, then it does nothing if the optional is empty.
-- `ValueOr(value)` returns either the value in the optional, or the argument if the optional is empty.
-- `ValueOr(func)` returns either the value in the optional, or calls the function provided to get a new value. This will be lazily called, so you don't have to worry about the function being invoked if the optional has a value.
-
-Also as a convenience, you can return values without needing to construct an optional (to save you typing):
-
-```cs
-Optional<int> Func()
-{
-    return 5;
-}
-```
-
-The above does allow you to return `null` and it will create an empty optional, but we use the explicit `Optional<Class>.Empty()` (or better, `Optional.Empty`) because if the function is ever changed to an a non-optional type (like the return type goes from `Optional<T>` to just `T`), compilation will fail and the developer will be alerted to this... but if we started using `return null;` everywhere then the compiler would not catch this and would allow `null` to sneak into the codebase. This may not be an issue though when we migrate to C# 8.
-
-#### Expected
-
-There are times when you want to return something as an 'error' result. This is what `Expected` is for. For probably all of the code so far, the error type that is returned is a `string`, similar to:
-
-```cs
-Expected<Map, string> = GetMap("MAP01");
-```
-
-There is not much more that needs to be said because `Optional` above covers all of the methods that are on this class as well. The only thing you need to know is that you can return by either error type or result type, so this is fair game:
-
-```cs
-Expected<int, string> Something()
+Expected<int> Something()
 {
     if (someVar == 2)
         return 5;
@@ -143,9 +41,24 @@ Expected<int, string> Something()
 }
 ```
 
+There are convenient helper methods on `Expected`s that allow you to write more condensed and cleaner code:
+
+```cs
+Expected<int> result = GetResult();
+return result.ValueOr(5);
+```
+
+Since strings are a very common type to log on failure, that can be done as follows:
+
+```cs
+Expected<int> result = GetResult();
+log.Warn("Could not find result: {0}, result.Error);
+return result.ValueOr(5);
+```
+
 This means you should not be using the same error type as the result type. There is not a known use case right now where the error type is the same as the return type, and it likely would be the case that the above would be a compilation error without it being able to resolve which implicit constructor to call.
 
-For usages, since this is essentially `Optional` with a reason for failure, the result tends to almost always be a string that is logged. To access the error value (if it exists), you use `expected.Error`. The class also has the `expected.HasValue` property. Accessing the wrong value will probably give a null value and cause something very bad to happen if you try using that.
+For usages, since this is essentially `Optional` with a reason for failure, the result tends to almost always be a string that is logged. To access the error value (if it exists), you use `expected.Error`. The class also has the `expected != null` property because of nullable types. Accessing the wrong value will probably give a null value and cause something very bad to happen if you try using that.
 
 ## UpperString Class
 
