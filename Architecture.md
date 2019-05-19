@@ -46,6 +46,9 @@ There are convenient helper methods on `Expected`s that allow you to write more 
 ```cs
 Expected<int> result = GetResult();
 return result.ValueOr(5);
+
+// Which is identical to:
+return GetResult().ValueOr(5);
 ```
 
 Since strings are a very common type to log on failure, that can be done as follows:
