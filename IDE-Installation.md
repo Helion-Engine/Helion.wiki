@@ -13,7 +13,7 @@ Pick any IDE of your choice that supports `cmake`. To get the packages, you will
 **Ubuntu:**
 
 ```bash
-make cmake zip libglew-dev libglm-dev libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev libsdl2-image-dev zlib1g-dev
+make cmake git zip libglew-dev libglm-dev libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev libsdl2-image-dev zlib1g-dev
 ```
 
 Build as you would normally for cmake:
