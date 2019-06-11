@@ -12,6 +12,8 @@ Pick any IDE of your choice that supports `cmake`. To get the packages, you will
 
 **Ubuntu:**
 
+In addition to one of `build-essential` or `clang`, as either GCC or Clang work as compilers, you will also want:
+
 ```bash
 make cmake git zip libglew-dev libglm-dev libsdl2-dev libsdl2-ttf-dev libsdl2-mixer-dev libsdl2-image-dev zlib1g-dev
 ```
