@@ -1,241 +1,168 @@
 # Architecture
 
-* [Main Goals](#Main-Goals)
-* [No Nulls Returned Anywhere](#Null-Never-To-Be-Returned)
-* [Expected](#Expected)
-* [UpperString Class](#UpperString-Class)
-* [Archive And Entries](#Archive-And-Entries)
-* [Entry Classification](#Entry-Classification)
-* [Project And Components](#Project-And-Components)
-* [Config Callbacks](#Config-Callbacks)
-* [What Every Folder Is Responsible For](#What-Every-Folder-Is-Responsible-For)
+The following is a high level overview of the major components that make up each folder in the source tree.
 
-## Main Goals
+A key theme is that there are no global variable dependencies. The only exception is the logger (which is the only exception that is made to this rule). Everything else must be passed in to the constructor or provided as an argument to a function/constructor.
 
-Every topic listed here has had great thought put into it and almost certainly has been redone anywhere from 3-6x over the past 2-3 years. All of them some a particular problem or are a great way to modularize the application so that each class follows the [SOLID principles](https://en.wikipedia.org/wiki/SOLID).
+## BSP
 
-## Null Never To Be Returned
+Contains all the code that is needed for the BSP builder to run. The BSP builder is broken into the following core parts:
 
-Nulls are explicitly banned from being returned **and** passed to parameters, unless an argument makes an optional argument have a default value of null. All code should assume that every object is properly allocated. Having to do null pointer checks everywhere adds a significant amount of noise to the code and for no gain. As of C# 8.0, we will move to no-nullable types to make this an enforced rule.
+##### The geometry and node definitions
 
-However in the mean time, nulls are not allowed anywhere except the one place above. To represent an element that is missing, you should use either `Optional` or `Expected` as seen below.
+For cache awareness and preventing duplicates, segments and vertices are allocated by a `SegmentAllocator` and `VertexAllocator`. This way, only one vertex ID exists for each endpoint on a BSP segment. We also 'fuse' together vertices that end up being close together, so if they're within some very small delta of each other then creating a vertex instead will yield an existing vertex from the allocator (rather than creating a whole new one).
 
-## Expected
+The BSP builder is responsible for creating a binary partition tree full of convex subsectors, and this is handled by the nodes.
 
-While it is a ['Maybe monad' from category theory](https://en.wikipedia.org/wiki/Monad_(functional_programming)#The_Maybe_monad) which comes up in functional programming, modern OOP/procedural languages have started adding the `Optional` class to their standard library. There are times when you want to return something as an 'error' result. This is what `Expected` is for. For probably all of the code so far, the error type that is returned is a `string`, similar to:
+##### BSP builder state machine
 
-```cs
-Expected<Map> = GetMap("MAP01"); // Implicit error type of 'string'
-Expected<Map, MyErrorType> = GetMap("MAP01"); // If we want MyErrorType instead of 'string'
+To be able to debug the BSP tree *without* using print statements (as that is very painful and lacking context without printing a large amount of text) is an important requirement. Each step of the BSP partitioning algorithm is broken into a 'major state', and each major state has a series of one or more 'minor states'. Every time we want to advance through the BSP tree, we advance the state by one 'step' which advances the minor state forward by one step. If the state is complete, then the major state is moved forward by one step. Eventually the BSP will resolve to a finished state and BSP building is done.
+
+The BSP builder also provides an 'optimize' option which causes it to skip setting a lot of state. The entire state machine is designed so that renderers can plug into it and render information as needed when we're trying to visually debug. For the purposes of the engine, it just wants it to be built as fast as possible (and operates on the assumption it is working perfectly).
+
+## Console
+
+The console should be standalone (implying it is not tied to a graphical UI at all), where it receives log messages and sends out 'console commands' upon input being "submitted". Listeners can register for a console command, and then handle it as needed. The console also hooks into the global logger so it can display messages (and color their log level for any graphical UIs).
+
+## Editor
+
+Contains all the editor related components. This is the UI/client, and the data structures that power the editor and the algorithms required for it to work.
+
+##### Entry
+
+The entry is the atomic building block. It is a data container which consists of the raw data, the path inside the container it belongs to (such as a PK3, wad, etc), and the namespace it is located. All the entries that exist derive from `Entry`, and implement their own functionality on top of it.
+
+For example, a `PaletteEntry` adds on the functionality of having a Palette that can be used.
+
+Because an entry has to be the atomic unit, it needs to track some additional information like whether it is corrupt or if it has been changed. A corruption flag is necessary to tell any users that the resource should not be used (for example, a Palette not having 256 rgb colors). A changed flag is necessary for optimizations on choosing what needs to be re-compiled when a user needs to write their project to the disk.
+
+## Engine
+
+The engine contains all the components to run the game itself. The three major components are the `Client`, a series of `Layer`s and the `World` that is the simulation of the environment that players use.
+
+**Client**: A `Client` is the highest abstraction level which glues together all the layers, resources, and world. It is designed to be a thin layer over all of them and contains the main loop for the client.
+
+**Layer**: The `Layer` is an abstraction over a major interactable component. It solves a problem of rendering order and input handling. One of the major problems with most games is that they are all state machines: you have a console, you have an intermission screen, you have menus, you have a hud, you have a world... etc. All of these interact with your input in many different ways, and each of them does their own rendering and logic in their own way. We have to have some way to order these, and also to be able to add in new components as needed.
+
+For example, suppose you press the 'A' key. You have a console open, a menu open, and a world running in the background. Who gets to process the key? Naturally you'd say the console because that almost always has the highest priority if its open. You also don't want the 'A' key to leak through to any other layer as well (this is a problem that I've come across in other ports).
+
+What about rendering order? You want the console to render above everything else. As you can see there is an inherent order. The abstraction that takes care of this is what we call the `Layer`. Each one has its own priority level between 0.0 and 1.0, and a layer manager will order them such that the higher priority is put on top of the others (giving us essentially a stack). When we want to interact with a layer, we render from back to front (as some things don't occlude everything), and input is done from front to back and *consumed* at each step.
+
+Consumption is a concept where each event is its own "collection of keys pressed/released/typed". Each layer is responsible for consuming only what input it listens for. For example, if we press the key 'A' when we have the console/menu/world open (and in that order, such that console has max priority and the world has the least priority) then the console will see the input first, decide whether or not to consume it, and then pass the possibly-consumed input onwards down the stack. After the console has consumed the keys, it passes the input object along to the next layers. This means any layer after this will see that 'A' is not present since the console layer consumed it. This prevents any input from being double-processed by all the following layers.
+
+**World**: The `World` is the base of the world simulation. It also is completely standalone and we should be able to instantiate as many independent worlds as needed. All the world components can be looked up in online documents about the Doom engine.
+
+## Graphics
+
+Graphical components are separate from rendering, as they are the data that makes up the pixels, fonts, and colors. A renderer is designed to operate on graphical components. Because of this, it is a bit of a lightweight set of data but is focused purely around pixel and color representation, fonts, and colored string data structures.
+
+## Input
+
+Input is designed to augment the `Layer` concept discussed in the engine, while also abstracting away key types from the developers.
+
+The `InputManager` is a special case. It is designed to accept input from any event emitter, but allows different 'pools' of input collections to be created and polled. This allows us to have multiple input types that operate on different time scales. For the purposes of this engine, we have two:
+
+1. The gametick input collection
+2. The frame input collection
+
+It works by having inputs polled from the system being pushed into each input collection it owns. For example, if the key 'D' was pressed and the mouse was moved along the X axis, then both the 'gametick input collection' and 'frame input collection' would have their appropriate fields updated with the new information. This allows us to compile inputs that should be bundled together for a 'rendered frame', and to bundle input for a 'gametick'. 
+
+For example, between 0ms and 28ms for one tick, we might press 'D' to strafe right at 14ms, and then press 'W' to go forward at 22ms. These two should be bundled together, we don't want to force each underlying implementation (like the world, renderers, etc) to each have to cache inputs until a tick happens. This way anything that wants to process input for each frame (ex: moving a mouse on a map editor) is also not tied to anything related to gameticks (ex: worlds).
+
+As soon as a collection is polled, its state is cleared and is ready to start collecting a new batch of input events.
+
+## Map
+
+All the shared map components that the engine and editor can use go here. Unfortunately each has its own very specific needs which are difficult to share between each other and can actively impede each other, so not as much gets into this area. For example, an editor will want to cache as much as possible and have all the information available for all the map components. For a world, we want to minimize any information we don't want so that we get as much into the caches to avoid cache misses and give world simulation absolute maximum speed.
+
+Also the maps created by users can sometimes be invalid or corrupt. We provide a `ValidMapEntryCollection` which can only be constructed from proper map components. This allows anything that accepts a `ValidMapEntryCollection` to know that it is guaranteed to have only a proper map, and therefore does not require extra validation.
+
+## Math
+
+All the mathematical components (math operations, geometry, grids, etc) are handled here. These are designed to be very abstract and use templates to allow us to support many variations of data. It also contains fixed point arithmetic which drives the engine, and abstracts itself over existing standard implementations to account for fixed point classes.
+
+We have a fixed point class which allows us to wrap a 16.16 integer inside a struct and provide overloaded operators so our code reads cleanly. For example, it's much nicer to see:
+
+```cpp
+Fixed f = (m * (a + b)) / c;
 ```
 
-You can do things without having to instantiate values (making it easy to read):
+compared to
 
-```cs
-Expected<int> Something()
-{
-    if (someVar == 2)
-        return 5;
-    else
-        return "oh no!";
-}
+```cpp
+fixed_t f = FixedDiv(FixedMul(m, a + b), c);
 ```
 
-There are convenient helper methods on `Expected`s that allow you to write more condensed and cleaner code:
+Using disassemblers, we see that compilers emit code that makes the struct completely transparent, so we gain code clarity and get the exact same performance without having to litter fixed functions everywhere. There was only one case where the compiler wasn't smart enough to convert uniform grid power of two division into bit shifting, but the class supports shift operators so in the event that it didn't optimize, we can do so ourselves.
 
-```cs
-Expected<int> result = GetResult();
-return result.ValueOr(5);
+It also allows us to write templated code that accepts floating point or fixed point, and does the right thing in each case.
 
-// Which is identical to:
-return GetResult().ValueOr(5);
+## Render
+
+The renderer is unfortunately a very active component which changes frequenetly. We use OpenGL as the main driver for the engine (and will be adding Vulkan in the near future to evaluate performance gains since framebuffer implementations may have a fair amount of state changes), and provide a default simple software renderer for those who don't have the ability to run modern OpenGL versions (3.3+).
+
+To support all the multiple renders, there is a custom abstraction created which is called the `Framebuffer`, which is designed to be an opaque handle to a bunch of draw commands. The framebuffer is was designed this way so that all the code that is not rendering specific can be abstracted out and run completely agnostic of whatever renderer is present.
+
+What this means is that console rendering, hud rendering, automap rendering...etc, does not need to be implemented for each renderer. At a high level, some object will call a set of functions on the framebuffer interface which will then properly render it for each framebuffer implementation. For example, the 'console render' will be given a framebuffer, and it will request the title picture to be drawn, then it will draw the input text in green, and then draw all the console messages. Regardless of what framebuffer implementation is present, each framebuffer will draw the console correctly as long as all of the methods (like fillRect, drawImage, drawText, etc) are all implemented correctly for each renderer.
+
+## Resources
+
+Contains all the implementations of each resource that exists. This means any image trackers, sprite trackers, decorate, actor definitions, etc, they all have their data structures here. This is the catch-all for all the data that makes up the media for a the editor or the world/client.
+
+Since the resources are a large collection of disjoint pieces, we have a `ResourceManager` which manages all of the resources that are loaded. Right now this is used primarily for the engine since we need *something* that will collect all of the files we've loaded and do any post-processing. For example, wads are usually full of palette images which need to get into RGBA format. A resource manager will load all the files and then after they've all been processed, it will do the final processing such as converting them into image format so we can render with them, or compiling all the decorate definitions so we have everything we need to bring entities into existence.
+
+The `ResourceManager` is a high level component made up of `ResourceModule`s, which these modules are wrappers around a single file. For example, if we are loading fileA.wad, fileB.pk3, and fileC.wad, then there will be three resource modules for each of those files, and all 3 of them will be contained under the main resource manager. Resource modules function similarly to how resource managers work, except resource modules are a collection of all the important parts of that one specific resource file. This means that resource modules can't do some things that the resource manager can because it has imperfect information (such as being able to compile images because a palette entry from a previous module affects all the ones after it).
+
+## Subsystem
+
+All the subsystems that can vary based on what implementations are used for various components are held here. For example, we may have different TTF font renders, various image reading libraries that we can plug in dynamically at runtime, and window management.
+
+## Util
+
+The utility package contains a lot of core classes that drive the engine and help us create clean code. While a lot of these are straight forward, these are the core components which strongly influence the engine cleanliness:
+
+#### Aliases
+
+We want to be able to swap out various implementations as needed. For example, by default we use the standard library for things like `std::vector` for our array lists, `std::unordered_map` for our hashmaps, etc.
+
+However swapping out a better data structure at a later point would require us to do a significant amount of replacing to make that work. As a real example, Google's Abseil library has a better hash map implementation that we would like to use. By using type aliases, we're able to swap them out without any problems.
+
+This also allows us to name them better and follow naming conventions. For example, we have
+
+```cpp
+template <typename K, typename V>
+using HashMap = std::unordered_map<K, V>;
 ```
 
-Since strings are a very common type to log on failure, that can be done as follows:
+and when we want to update this to say Abseil's hashmap, we just change the above to
 
-```cs
-Expected<int> result = GetResult();
-log.Warn("Could not find result: {0}, result.Error);
-return result.ValueOr(5);
+```cpp
+template <typename K, typename V>
+using HashMap = absl::flat_hash_map<K, V>;
 ```
 
-This means you should not be using the same error type as the result type. There is not a known use case right now where the error type is the same as the return type, and it likely would be the case that the above would be a compilation error without it being able to resolve which implicit constructor to call.
+thus giving all our implementations a nice speed up.
 
-For usages, since this is essentially `Optional` with a reason for failure, the result tends to almost always be a string that is logged. To access the error value (if it exists), you use `expected.Error`. The class also has the `expected != null` property because of nullable types. Accessing the wrong value will probably give a null value and cause something very bad to happen if you try using that.
+Finally it allows us to rename some common names to more modern-language names. You will see collection names like `ArrayList`, `HashMap`, etc provided. Anyone familiar with modern static typed languages will immediately know what these data structures do.
 
-## UpperString Class
+#### Container
 
-A lot of references are made through strings that need to be upper case. Having an invariant that makes sure the strings being passed around are upper case helps avoid a ton of "need to .ToUpper()" this to be safe. From the C++ codebase, there were a significant amount of upper string safety nets built in which have been able to be eliminated. By this I mean there were many redundant upper string conversions calls to stuff that was already an uppercased string, but for safe programming practice it had to be assumed it could accidentally be lower. This did in fact show up in the profiler a little bit, so I carried the fix with me to C#.
+Any custom containers that do more specialized work than what is provided by libraries go here. This also will contain extensions of the standard library classes that provide helper methods sorely missing from such implementations. In languages like Java, C#, Python, JavaScript, etc, they all have much stronger core libraries than C++ does. Convenience methods that allow us to write better code are present in these implementations.
 
-This class allows easy assignment of a string and passing it around without ever needing to call ToUpper:
+#### Stream API
 
-```cs
-string s = "some string";
-UpperString upper = s;
-UpperString literal = "hello";
+One of the largest increases in code cleanliness was modelled after Java's Stream API that was released in Java 8. It provides a functional way of treating data structures which allows us to write much more condensed code.
+
+The primary gain from this is significantly neater code. For example, suppose we had a list of objects and wanted to extract a value from some field and then multiply it by two and only take numbers greater than 100, the code looks like:
+
+```cpp
+myStructs.map(&MyStruct::num)
+         .map(mulByTwo)
+         .filter([](int n) { return n > 100; });
 ```
 
-This becomes a big help with respect to the renderer where a lot of string references are made that now use `UpperString`.
+The above example shows how we can take an `ArrayList` of `MyStruct` objects, then map them to a member variable, then pass in a function to multiply them by two, and then filter out any variables with a lambda that are not greater than one hundred.
 
-A primary reason this was created as well is that there are mistakes in certain core archives that have all upper case texture names, but sometimes a map has a lower case texture name as a mistake. This has led to some frustrating bug hunting only to find it was because the engine code didn't sanitize the strings. After using this class, there will be no need to worry about this anymore as all lump names are set to `UpperString`.
+While the example is simple, its real power shines through when you need to do many complex things and want them to be abstracted away. For simple examples it might just be better to do a simple for-each loop if it writes less code. However for the cases where there's a lot of steps and intermediates, code can be made significantly cleaner by using this API.
 
-## Archive And Entries
-
-For the purposes of this software, an `Entry` is a lump in a wad file, or a zip entry inside of a zip file (or PK3 file). 
-
-For software purposes, an `Entry` is also an abstract wrapper around a byte array but offers more functionality than just being a glorified data container. Entries contain more information like what namespace they are in (ex: Global, Textures, Sprite, etc), the `EntryPath` to their location (which is a folder list, name, and extension container), and a series of other helpful methods for safe data transformation and compilation into wad/pk3's when writing to the hard drive.
-
-The `Entry` class is an abstract base class for every other entry type in existence. The inheritance tree however is almost always 1 layer deep, so there's no massive hierarchies to traverse.
-
-The only exception to this rule is the `DirectoryEntry`, which is the only entry type that contains child directories and other entries. This makes a directory equivalent to a node in an directed acyclic n-ary tree. A directory entry does not contain any data, its only role is to represent a folder in a PK3 hierarchy.
-
-Finally, an `Archive` is what a PK3 or wad file is. It inherits from `DirectoryEntry` because it is a directory. This makes the Archive a 'top level' root node in any entry tree. However archives can be children to other archives, but for the purposes of this project we will have every entry tree always be rooted by an `Archive` object.
-
-The hierarchy is as follows:
-
-```
- +-------+
- | Entry |
- +-------+
-     |
-     +----------------+------------+------------+------... etc
-     |                |            |            |
- +-----------+   +---------+   +-------+   +---------+
- | Directory |   | Palette |   | Image |   | Sndinfo |
- |   Entry   |   |  Entry  |   | Entry |   |  Entry  |
- +-----------+   +---------+   +-------+   +---------+
-     |
- +---------+
- | Archive |
- +---------+
-     |
-     +---------+
-     |         |
-  +-----+   +-----+
-  | Wad |   | PK3 |
-  +-----+   +-----+
-```
-
-Every entry in an `Archive` needs to have their own entry type. In the event that we cannot figure out what type it is, it is created as an `UnknownEntry`, which is our catch-all when we don't know.
-
-#### Archives are considered an 'entry' instead of a 'directory'
-
-Since archives in other resource editors are treated as an entry instead of a directory, that means that they will be placed under the `directoryEntry.Entries` list instead of the `directoryEntry.Folders` list. Unfortunately this means that if you want to recursively traverse all the child entries, you need to go through all the child directory entries for a directory, and also scan through the child entries as well in case there are any archives.
-
-Finally, it is an error for a wad to have one or more `DirectoryEntry` elements in it. Nothing strictly enforces this right now, but any saving/compilation of a wad file with any directory entries will have to alert the user that it cannot properly save, and will lose data in doing so (or flatten any child directories into the main wad directory).
-
-## Entry Classification
-
-When an `Archive` is created (which is done from `Wad.FromFile(...)` or `Wad.FromData(...)`, same for `Pk3`) it has to have its entries classified. These are done through an `EntryClassifier` which has a job of going through every lump/zip-entry and figuring out exactly what type it is and then creating the appropriate entry type for it. This means when it comes across a chunk of data that is a SIDEDEFS lump, it spits out a `SidedefsEntry`, or if it runs into a png image, it returns an `ImageEntry`.
-
-Classification is pretty simple, it just checks some common resource namespaces, then looks up common names, then extensions, and then tries some final few tricks to see if it can pin it to a known type before settling on an unknown type.
-
-However in the future we will likely need multiple entry classifiers. Right now we only have one implementation of the entry classifier, but when we get around to server support we will not want to classify everything. For example, a server does not need to decode the image because it never renders anything. It is a complete waste of time to even bother with anything image related. In the future we'd rather have a second implementation that skips entries and classifies them as an `UnknownEntry` so that it isn't read by the constructor implementation. Zandronum did something like this for file loading and it made the processing time of wad/pk3 files almost instant for a server!
-
-## Project And Components
-
-It is required to have read and understand the [Archive And Entries](#Archive-And-Entries) section before reading this, as it is both the most critical part of the software application, and also built on top of archives and entries.
-
-In an attempt to keep the code modular and follow the [single responsibility principle](https://en.wikipedia.org/wiki/Single_responsibility_principle), there needed to be _something_ that cached all the data inside of an `Archive`. Bundling all of this cached information into the `Archive` class made it do way too much, so that needed to be extracted out and put into its own class. We also wanted some way to track metadata with an `Archive`, like who is the author of the file and when they made it and a bunch of other things that will be described soon. This led to the idea of a `Project` and a `ProjectComponent`.
-
-In short, a `Project` is a collection of `Archive`s. More informally, a `Project` is a glorified collection of PK3/wad files. It's more complex than that but seeing it as a structurally ordered series of archives is its primary purpose.
-
-In the paragraph earlier we were talking about the concept of all this cached data and version information that we didn't put inside of an `Archive` because it bloated the class definition. All of this extra stuff and the archive itself belong to what is called a `ProjectComponent`.
-
-Each `Project` is made up of zero or more `ProjectComponent`s. To make this visual, lets assume we're going to make a project from A.wad, B.pk3, and C.pk3. Loading all of them would look like this:
-
-```
-Project
-|
-+-------------------+----------------------+
-|                   |                      |
-ProjectComponent    ProjectComponent       ProjectComponent
-|                   |                      |
-Archive (A.wad)     Archive (B.pk3)        Archive (C.pk3)
-|                   |                      |
-+LUMPA              +Maps----+MAP01.WAD    +LICENSE.TXT
-+LUMPB              +hi.txt  +MAP02.WAD
-+LUMPC              +yes.txt +MAP03.WAD
-+LUMPD                       +MAP04.WAD
-```
-
-The project is more than just a collection of archives, it also tracks the data and caches them for easy access, and allows listeners to register for events. There is a lot of things that are managed by a `Project` object, and it has to manage them without becoming a hyper-inflated god object. For this reason, a project object has a series of managers under it (like an ImageManager, SpriteRotationManager, etc) for the lack of a better suffix. All of these are responsible for maintaining the most recent state when new entries are added or entries are deleted. In summary, a project needs to also be a manager of all of its resources under it so any consumers of data (such as an engine, map editor, and resource editor) are able to do things with the most up to date information, and _not_ have to write code to go dumpster diving through all of the archives to find something.
-
-A `ProjectComponent` in some ways is very similar to a `Project`, except it doesn't index as much information. Its goal is to collect things that the parent project is going to use, but do no post-processing any of the data. For example, a project component that wraps around a wad will not be taking palette images and converting them into RGBA images. That is a job for the `ImageManager` inside of the project object.
-
-In terms of adding and removing entries into an archive, we can't just grab the archive inside of a project component, insert the entry, and be done with it. Our cached data in the `Project` and `ProjectComponent` will go out of date. Since we have performance to care about and want to update in real time when an engine or map editor is running, all 3 layers (project, project component, and the archive) need to update when we add a new object. This means it will have to be implemented in one of two ways. At the time of writing, neither of these options has been decided on yet but these are what is in mind:
-
-1. We only expose entry addition/deletion in the `Project` class, to which we perform via some `EntryId` handle. It is the job of the `Archive` to update its data structures, and then request its parent `ProjectComponent` to update its cache, and then that project component will request its parent `Project` to update as well.
-
-or
-
-2. We will allow someone to directly add it to an archive, but then will provide some callback mechanism that will be invoked to let the owning project component know, and then have the project component let the owning archive know about the update.
-
-The most critical and important part of this project is making sure that cached values do not go stale. We also need to make sure there is a robust 'entry priority' system in place which can quickly determine when one entry is newer than another. 
-
-For example, suppose we have a project with A.WAD, then B.WAD (so B.WAD comes after and any conflicting names are resolved by picking entries from B.WAD). Now suppose that someone updates an image in A.WAD that has the same name as an image in B.WAD. This update is effectively useless because the map editor/engine will never need to render it since the entry with the same name in B.WAD is going to always get priority over it. We therefore need to have the project know when a 'shadowed' entry is updated and not propagate changes to any listeners. This is what is meant by 'entry priority'.
-
-Finally due to how things are set up, everything will be based around a `Project`. When an engine wants to play a single wad then it will load a project with the wad it wants to play. The engine will hook into the `Project` object and render/generate the world from the data it contains. This allows the engine to avoid a ton of work by using all the heavy lifting done by the `Project` class, essentially making the engine a thin layer that adds world simulation and physics around a project.
-
-#### Why Versioning Exists On Project and Project Components
-
-The vision of a project is to be able to allow people to quickly share work online and update to new versions without having to constantly rename their files. Versioning is a mechanism to facilitate this, and very similar to how software language package managers deploy libraries.
-
-**Use case:** Suppose you are making a duel wad. You might have 10 maps in it for version 1.0, and then add 2 more maps and want to bump the version to 1.1. Now you'd like to get all the hosts of your duel wad to update to the newest version, so you bump the version and then click a single button to publish your new wad to the 'cloud' infrastructure that we will have set up for users. Upon doing so, map hosts can then update to v1.1 for you without you having to ask anyone to do so. Clients also will then pull the new map version from the cloud in a very seamless way. This was (or, is) an irritating problem that came up on Zandronum in the past because certain clusters would do updates in a jagged way where one cluster would be on version `N + 1` while another would be on `N` and bouncing between a fixed and old version led to a bit of a jarring experience as all the fixed bugs from a version effectively returned until the old cluster was updated.
-
-There is another benefit to this too. Each project component also has a version, which is important for large wads nowadays because there usually is a gigantic resource wad, and only the actor definitions are updated every so often. A painful thing in the past is when wad authors made users download the same 300mb wad over and over again for a a simple 1kb update. Versioning of project components will solve this because only the archives in the project components that are updated would require a version bump. This way, the archive manager that keeps your files up to date only needs to pull the elements that get updated.
-
-For example, suppose you have CORE.WAD and Decorate.pk3. If you make changes to Decorate.pk3, you publish it with a version bump. This will also bump the project version as well. All the server hosts and clients will update to the new version, but they will detect that CORE.WAD never updated since the version is the same. Therefore they will only download the small Decorate.pk3 file, which avoids pulling in the big bulky CORE.WAD file.
-
-#### Entry IDs, Project IDs, and Project Component IDs
-
-Unfortunately we cannot use a path to uniquely identify an entry, since wads have multiple resources with the same name. This means there needs to be some other way of identifying it. The current way that has been settled on this is to use an `EntryId`, which is a very thin struct that acts like a UUID. Right now it just implements a `ulong` as the identifier but its internals can change in the future.
-
-When we want to uniquely reference an entry, it will have to be done by the `EntryID`.
-
-Right now there isn't much done in the way of entry ID generation, it's just a simple number that gets incremented every time a new ID is requested from an `EntryIdAllocator`. However in the future when we have client/server collaborative projects, it will be the server's job to allocate the IDs and send them over the network to the client (meaning the client will never allocate IDs).
-
-Projects also will have their own ID which will uniquely identify a project. This way we don't have to limit projects to having unique names either, as that may be an issue for existing wads in the idgames archive or the TSPG/dogsoft/whatever massive wad repositories that exist.
-
-## Config Callbacks
-
-Avoiding global variables is really important. This includes the config file! However one of the big problems is that we'd like to cache the results of the config file so that we don't have to keep re-checking it every time. For example, we'll most likely have a `Dictionary` of some sort that maps keys to input. However that dictionary would go out of date if the config was updated, so this makes it a problem for us.
-
-What about changing rendering values? Suppose we want to go from "nearest" filtering to "bilinear", what then? Right now every other competing port has the config being a global variable that has a function which will intrusively go into the renderer and change/invalidate things. This means that their implementation requires the renderer to be a single object because their config implementation needs to be able to go into the renderer and update it.
-
-This is bad for us because we will need multiple rendering instances. We can't do it the way that other ports do it without resigning ourselves to singletons, and not only is that bad from a modular software design point of view since it's effectively a global variable, but it greatly ruins the modularity of multiple renderers that will be instantiated for both the engine and map editor.
-
-The solution to this is to have each field in a config have a callback that can be registered from.
-
-For example, suppose we have a renderer that wants to update its texture filters when updated from some config. All we do is have the config get passed into the renderer constructor, and register on the filtering field to be notified when it updates. This means if the user changes their filtering variable, it will invoke some callback method on the renderer which will get the new value and can then update appropriately. Finally on destruction of the renderer object, it will unregister itself from the console.
-
-This assumes the config file outlives all of the objects it is attached to (which right now it does). If needed, it would not be hard to make a config upon destruction to notify all of its registered callers that it is terminating and to manually unhook.
-
-## What Every Folder Is Responsible For
-
-* **Entries**: Houses the top level components for entries, such as the Entry class, EntryID, EntryClassifier, EntryIdAllocators, EntryPath, and anything else that is core to an `Entry`.
-  * **Tree**: Contains the entries that make up the node structure of the tree, which include the `DirectoryEntry` and its children data structures which contain the entries and other directories.
-    * **Archive**: Contains the Archive abstraction and the Wad/Pk3 implementations
-	  * **Iterator**: Where all the archive entry iterators go (ex: generic entry iterator, map iterator, etc).
-	  * **Locator** Implementations that locate archives. Right now there is only the file system one, but in the future we'll need a locator that connects to servers and pulls resources for collaborion
-  * **Types**: The folder for all of the `Entry` specialization types
-* **Graphics**: Anything that has to do with images, but _not_ rendering.
-  * **Fonts**: Self explanatory name. Note that the fonts and glyphs are our own implementation.
-  * **Palette**: Anything related to the palette indices from classic games.
-  * **String**: All the data structures for having colored strings in games, and custom parsers of strings to support this.
-* **Map**: Contains map related data structures. This is intended primarily for the editor, with the exception of the Entries folder.
-  * **Entries**: The folder that contains entry specific conversions (ex: collections of VERTEXES/SEGS/NODES/etc).
-  * **Enums**: All the different enumerated information for maps, like thing flags, line flags, action specials... etc.
-* **Project**: Contains the implementations of a project and it's abstractions.
-  * **Component**: Contains the implementations of a project component.
-  * **Impl**: Short for 'implementation', this is where all the different project implementations go. We will have at least 3, which are 'local' for purely offline, 'client' for a client that connects to a server for collaboration, and a 'server' which hosts collaboration.
-    * **Local**: The implementation of a project that is purely offline and never connects. It grabs all its archive data from the hard drive.
-  * **Resources**: Contain the resource trackers that manage all the resources for a project (the _actual_ resources are found in the top level Resources/ folder).
-* **Resources**: Where all the resources go that make up entries. This is for things like sndinfo, decorate, pnames, etc.
-  * **Definitions**: A definition file is either a binary or text-based entry that makes up some dynamic component of a game. An example of this would be things like decorate.
-  * **Images**: Contains the image manager for all image resources.
-  * **Sprites**: Contains a sprite rotation manager which indexes all the sprite rotations safely.
-* **Util**: All utility things which don't have a well defined home elsewhere go in here. This includes - but is not limited to - things like assertions, exceptions, and math.
-  * **Container**: Anything that is a custom data structure for containing things. By data structure we mean the actual formal definition, things like a hash table, skiplist, Fibonacci heap, and so on.
-  * **Extensions**: All implementations that extend classes go in here.
-  * **Geometry**: For all math related stuff, which primarily are geometric components.
+As per everything in the codebase, if streams are more verbose than a simpler method then you should never use streams. If streams gives you less code and cleaner logic, you should use them.
