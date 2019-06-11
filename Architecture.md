@@ -24,34 +24,6 @@ The BSP builder also provides an 'optimize' option which causes it to skip setti
 
 The console should be standalone (implying it is not tied to a graphical UI at all), where it receives log messages and sends out 'console commands' upon input being "submitted". Listeners can register for a console command, and then handle it as needed. The console also hooks into the global logger so it can display messages (and color their log level for any graphical UIs).
 
-## Editor
-
-Contains all the editor related components. This is the UI/client, and the data structures that power the editor and the algorithms required for it to work.
-
-##### Entry
-
-The entry is the atomic building block. It is a data container which consists of the raw data, the path inside the container it belongs to (such as a PK3, wad, etc), and the namespace it is located. All the entries that exist derive from `Entry`, and implement their own functionality on top of it.
-
-For example, a `PaletteEntry` adds on the functionality of having a Palette that can be used.
-
-Because an entry has to be the atomic unit, it needs to track some additional information like whether it is corrupt or if it has been changed. A corruption flag is necessary to tell any users that the resource should not be used (for example, a Palette not having 256 rgb colors). A changed flag is necessary for optimizations on choosing what needs to be re-compiled when a user needs to write their project to the disk.
-
-## Engine
-
-The engine contains all the components to run the game itself. The three major components are the `Client`, a series of `Layer`s and the `World` that is the simulation of the environment that players use.
-
-**Client**: A `Client` is the highest abstraction level which glues together all the layers, resources, and world. It is designed to be a thin layer over all of them and contains the main loop for the client.
-
-**Layer**: The `Layer` is an abstraction over a major interactable component. It solves a problem of rendering order and input handling. One of the major problems with most games is that they are all state machines: you have a console, you have an intermission screen, you have menus, you have a hud, you have a world... etc. All of these interact with your input in many different ways, and each of them does their own rendering and logic in their own way. We have to have some way to order these, and also to be able to add in new components as needed.
-
-For example, suppose you press the 'A' key. You have a console open, a menu open, and a world running in the background. Who gets to process the key? Naturally you'd say the console because that almost always has the highest priority if its open. You also don't want the 'A' key to leak through to any other layer as well (this is a problem that I've come across in other ports).
-
-What about rendering order? You want the console to render above everything else. As you can see there is an inherent order. The abstraction that takes care of this is what we call the `Layer`. Each one has its own priority level between 0.0 and 1.0, and a layer manager will order them such that the higher priority is put on top of the others (giving us essentially a stack). When we want to interact with a layer, we render from back to front (as some things don't occlude everything), and input is done from front to back and *consumed* at each step.
-
-Consumption is a concept where each event is its own "collection of keys pressed/released/typed". Each layer is responsible for consuming only what input it listens for. For example, if we press the key 'A' when we have the console/menu/world open (and in that order, such that console has max priority and the world has the least priority) then the console will see the input first, decide whether or not to consume it, and then pass the possibly-consumed input onwards down the stack. After the console has consumed the keys, it passes the input object along to the next layers. This means any layer after this will see that 'A' is not present since the console layer consumed it. This prevents any input from being double-processed by all the following layers.
-
-**World**: The `World` is the base of the world simulation. It also is completely standalone and we should be able to instantiate as many independent worlds as needed. All the world components can be looked up in online documents about the Doom engine.
-
 ## Graphics
 
 Graphical components are separate from rendering, as they are the data that makes up the pixels, fonts, and colors. A renderer is designed to operate on graphical components. Because of this, it is a bit of a lightweight set of data but is focused purely around pixel and color representation, fonts, and colored string data structures.
@@ -112,6 +84,14 @@ Contains all the implementations of each resource that exists. This means any im
 Since the resources are a large collection of disjoint pieces, we have a `ResourceManager` which manages all of the resources that are loaded. Right now this is used primarily for the engine since we need *something* that will collect all of the files we've loaded and do any post-processing. For example, wads are usually full of palette images which need to get into RGBA format. A resource manager will load all the files and then after they've all been processed, it will do the final processing such as converting them into image format so we can render with them, or compiling all the decorate definitions so we have everything we need to bring entities into existence.
 
 The `ResourceManager` is a high level component made up of `ResourceModule`s, which these modules are wrappers around a single file. For example, if we are loading fileA.wad, fileB.pk3, and fileC.wad, then there will be three resource modules for each of those files, and all 3 of them will be contained under the main resource manager. Resource modules function similarly to how resource managers work, except resource modules are a collection of all the important parts of that one specific resource file. This means that resource modules can't do some things that the resource manager can because it has imperfect information (such as being able to compile images because a palette entry from a previous module affects all the ones after it).
+
+##### Entry
+
+The entry is the atomic building block. It is a data container which consists of the raw data, the path inside the container it belongs to (such as a PK3, wad, etc), and the namespace it is located. All the entries that exist derive from `Entry`, and implement their own functionality on top of it.
+
+For example, a `PaletteEntry` adds on the functionality of having a Palette that can be used.
+
+Because an entry has to be the atomic unit, it needs to track some additional information like whether it is corrupt or if it has been changed. A corruption flag is necessary to tell any users that the resource should not be used (for example, a Palette not having 256 rgb colors). A changed flag is necessary for optimizations on choosing what needs to be re-compiled when a user needs to write their project to the disk.
 
 ## Subsystem
 
