@@ -2,7 +2,7 @@
 For installation of the components needed for the engine (at the time of writing), you need:
 
 1. [Visual Studio 2019](https://visualstudio.microsoft.com/downloads/)
-2. [NuGet](https://www.nuget.org/downloads) and put it on your Path (NuGet version as of writing: v5.1.0, is used but if it doesn't work with the latest version, that is a bug)
+2. [NuGet](https://www.nuget.org/downloads), and put it on your Path (NuGet version as of writing: v5.1.0, is used but if it doesn't work with the latest version, that is a bug)
 
 Then open up the project in Visual Studio as a CMake project (this is usually just opening the repository on folder mode) and build/run.
 
