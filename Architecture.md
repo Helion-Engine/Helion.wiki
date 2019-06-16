@@ -4,6 +4,12 @@ The following is a high level overview of the major components that make up each
 
 A key theme is that there are no global variable dependencies. The only exception is the logger (which is the only exception that is made to this rule). Everything else must be passed in to the constructor or provided as an argument to a function/constructor.
 
+# Event Propagation
+
+TEXT
+
+PICTURE
+
 ## BSP
 
 Due to the lack of permissive licensed software that build fully polygonized subsectors, our own BSP builder has to be implemented. The goal of our BSP builder is different to the ones that exist currently, as we want to support efficient building that can scale. Right now no BSP builder supports scaling, which gives us a unique opportunity to get significant performance enhancements. We also want to have as optimized of a BSP tree as possible and be able to dynamically build sections of a map without having to rebuild the entire tree.
@@ -46,6 +52,37 @@ while also allowing us to support other types as well, like:
 ```
 
 ## Input
+
+Input is designed to augment the `Layer` concept discussed in the engine, while also abstracting away key types from the developers. It is also designed to support multiple input sinks, and multiple collections that support multiple input sinks. This will be made clearer with the following descriptions:
+
+#### Input Collection
+
+An input collection resembles a container that holds a collection of input events that are created during the lifetime of the program. For example: when the user presses a key, that key event will end up (after polling) in some input collection. The collection will amass many different kinds of input, such as keyboards/mouse input/joysticks/etc. As new event data comes in, it will fuse it all together into one snapshot that can be consumed later on by some event consumer.
+
+This means if the user presses the 'A' key, and then slightly later presses the 'A' key again, the collection will only know that the 'A' key was pressed (and not that it was pressed twice). The reason it is implemented like this will become clear in the `ConsumableInput` section.
+
+#### Consumable Collection
+
+After a bunch of input events are consumed, we want to do something with it. When we take an input collection, we create a `ConsumableInput` from the `InputCollection`, which is a container that has all the information collected from the input collection but can be consumed by the application.
+
+Consumption here means that once the consumable collection is read, that data is lost. For example, suppose we have an `InputCollection` is the mouse being moved along the X axis to the right by 5 screen pixels, and the key 'A' and 'B' were pressed. The resulting `ConsumableInput` collection we make from the `InputCollection`
+would have all of these data points inside of it. Now later on we pass the consumable input to the console, and then the world simulator. Suppose the console only checks for 'A's status. In checking, it will be told "yes it was pressed", and then it's up to the console to do what is needed with that input. After this check, the consumable input collection deletes the status of 'A' (what we consider 'consumed'). The other data is untouched because it was not checked. This means when we pass this consumable input object to the world simulator, if it asks for key 'A' it will be told it was never pressed.
+
+The reason for this is that we don't want input events to leak through multiple layers. There are bugs in most ports whereby your input when the console is open will be processed by the console, but then also processed by the world as well. This is obviously not what we want, and the consumable input collection solves this.
+
+#### Input Manager
+
+It is designed to accept input from any event emitter, but allows different 'pools' of input collections to be created and polled. This allows us to have multiple input types that operate on different time scales. For the purposes of this engine, we have two:
+
+1. The gametick input collection
+2. The frame input collection
+
+It works by having inputs polled from the system being pushed into each input collection it owns. For example, if the key 'D' was pressed and the mouse was moved along the X axis, then both the 'gametick input collection' and 'frame input collection' would have their appropriate fields updated with the new information. This allows us to compile inputs that should be bundled together for a 'rendered frame', and to bundle input for a 'gametick'. 
+
+For example, between 0ms and 28ms for one tick, we might press 'D' to strafe right at 14ms, and then press 'W' to go forward at 22ms. These two should be bundled together, we don't want to force each underlying implementation (like the world, renderers, etc) to each have to cache inputs until a tick happens. This way anything that wants to process input for each frame (ex: moving a mouse on a map editor) is also not tied to anything related to gameticks (ex: worlds).
+
+As soon as a collection is polled, its state is cleared and is ready to start collecting a new batch of input events.
+
 
 ## Layer
 
