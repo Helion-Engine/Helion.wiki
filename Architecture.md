@@ -38,7 +38,10 @@ Support for colored strings in other ports is poor at best. There are limits on 
 while also allowing us to support other types as well, like:
 
 ```bash
+# Very lazy typing, not optimal though because of the extra work to look up color matches due to lack of delimiters
 \credText
+
+# Brackets make it more verbose, but clearer to read and not screw up with
 \c[red]Text
 ```
 
