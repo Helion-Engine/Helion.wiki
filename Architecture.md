@@ -72,7 +72,9 @@ The reason for this is that we don't want input events to leak through multiple 
 
 #### Input Manager
 
-It is designed to accept input from any event emitter, but allows different 'pools' of input collections to be created and polled. This allows us to have multiple input types that operate on different time scales. For the purposes of this engine, we have two:
+The input manager is intended to be the master accumulator of input events from different sources. When it detects input from some input provider (ex: a window), it will then fill that input into all the `InputCollection`s that have been created. This is it's only task, but there is an important reason why it channels them into one or more input collections.
+
+We have different components that operate on different input results. For example, we have data that we want to collect every 28ms or so for a 'tick collection', and we want a very rapid input collection that collects data every frame we render (which can be on the order of 0.25ms or less). The input that we handle for every frame is something we do not want interfering with the 'tick collection'. This means we have two collections:
 
 1. The gametick input collection
 2. The frame input collection
@@ -83,6 +85,7 @@ For example, between 0ms and 28ms for one tick, we might press 'D' to strafe rig
 
 As soon as a collection is polled, its state is cleared and is ready to start collecting a new batch of input events.
 
+This becomes useful if someone presses two keys in very rapid succession and you don't want to have to implement your own 'pruning' of input. For example, when ticking a world you want to only evaluate movement if some movement/strafe key was pressed. If the user presses the key 5x during the period of one gametick (not saying this is physically possible but let's pretend it is) then you only want to know whether or not they pressed it that gametick. The `InputCollection` for the tick collection will only know that a press has occurred, and then can forward that information as needed.
 
 ## Layer
 
