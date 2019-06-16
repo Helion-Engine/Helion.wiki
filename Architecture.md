@@ -63,7 +63,7 @@ This means if the user presses the 'A' key, and then slightly later presses the 
 
 #### Consumable Collection
 
-After a bunch of input events are consumed, we want to do something with it. When we take an input collection, we create a `ConsumableInput` from the `InputCollection`, which is a container that has all the information collected from the input collection but can be consumed by the application.
+After a bunch of input events are read from the application window, we want to do something with it. When we take an input collection, we create a `ConsumableInput` from the `InputCollection`, which is a container that has all the information collected from the input collection but can be consumed by some other 'input consumer' elsewhere in the application.
 
 Consumption here means that once the consumable collection is read, that data is lost. For example, suppose we have an `InputCollection` is the mouse being moved along the X axis to the right by 5 screen pixels, and the key 'A' and 'B' were pressed. The resulting `ConsumableInput` collection we make from the `InputCollection`
 would have all of these data points inside of it. Now later on we pass the consumable input to the console, and then the world simulator. Suppose the console only checks for 'A's status. In checking, it will be told "yes it was pressed", and then it's up to the console to do what is needed with that input. After this check, the consumable input collection deletes the status of 'A' (what we consider 'consumed'). The other data is untouched because it was not checked. This means when we pass this consumable input object to the world simulator, if it asks for key 'A' it will be told it was never pressed.
