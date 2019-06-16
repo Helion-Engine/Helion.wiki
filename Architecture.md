@@ -10,7 +10,6 @@ Due to the lack of permissive licensed software that build fully polygonized sub
 
 Such tasks are far beyond the scope of existing node builders, and therefore our own custom one has to be developed. When complete, it should outperform all other implementations, and also be able to be visually debugged.
 
-
 #### GLBSP Support
 
 Since the custom node builder requires debugging components that require a UI implementation (either Qt or rendering directly to a framebuffer via rendering commands), we have a temporary solution where we can read in GLBSP components and populate a BSP tree from that information. This is intended to be temporary and will eventually be considered legacy support when the custom node builder is operational.
@@ -54,5 +53,13 @@ The console is intended to be standalone and have no dependency on any renderer 
 ## Resources
 
 ## Utilities
+
+#### Aliases
+
+#### Optional<> and Expected<>
+
+#### Streams
+
+#### String
 
 ## World
