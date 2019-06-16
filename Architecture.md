@@ -22,7 +22,25 @@ The console is intended to be standalone and have no dependency on any renderer 
 
 ## Graphics
 
+In the context of this software project, graphics does not mean rendering. This is specifically for the actual color of various components like colored strings, images, fonts, etc.
+
 #### Colored Strings
+
+Support for colored strings in other ports is poor at best. There are limits on how long the colored strings can be, and they are hardcoded to be a certain length. It also is stuck with a cryptic set of color codes like knowing to type `\cg` for red. Ours instead supports a full color range, which can be accessed like:
+
+```bash
+\c[rrr,ggg,bbb]Text Here
+
+# Example:
+\c[0,128,128]This is purple! \c[255,255,255]This is white!
+```
+
+while also allowing us to support other types as well, like:
+
+```bash
+\credText
+\c[red]Text
+```
 
 ## Input
 
