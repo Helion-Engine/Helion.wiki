@@ -53,7 +53,7 @@ while also allowing us to support other types as well, like:
 
 ## Input
 
-Input is designed to augment the `Layer` concept discussed in the engine, while also abstracting away key types from the developers. It is also designed to support multiple input sinks, and multiple collections that support multiple input sinks. This will be made clearer with the following descriptions:
+Input is designed to augment the `Layer` concept discussed in the engine, while also abstracting away key types from the developers. It is also designed to support multiple input sinks, and multiple collections that support multiple input sinks. This will be made much clearer what is meant by the previous terms in the following sections:
 
 #### Input Collection
 
