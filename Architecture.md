@@ -224,7 +224,8 @@ However for an `Expected`, using `{}` will try to generate the value which is ve
 
 ```cpp
 Expected<int, String> getSomething() {
-    // This will return an expected with an integer value (probably some undefined value as well)
+    // This will return an expected with an integer value, probably some undefined
+    // value as well. This will not be an error-based expected value!
     return {};
 }
 ```
@@ -235,6 +236,18 @@ The proper way to return an unexpected value is:
 Expected<int, String> getSomething() {
     return make_unexpected("Error result");
 }
+```
+
+Finally, checking for the presence should be done with the value in an `if` statement as follows:
+
+```cpp
+Optional<int> someValue = func();
+if (someValue)
+    // ...
+
+// Do not do this unless you have no choice, the following is verbose
+// if (someValue.has_value())
+//    // ...
 ```
 
 #### Streams
