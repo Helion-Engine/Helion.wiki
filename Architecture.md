@@ -4,11 +4,13 @@ The following is a high level overview of the major components that make up each
 
 A key theme is that there are no global variable dependencies. The only exception is the logger (which is the only exception that is made to this rule). Everything else must be passed in to the constructor or provided as an argument to a function/constructor.
 
-# Event Propagation
+## Event Propagation
 
-TEXT
+One of the biggest challenges in this project is that we are managing many components with significant amounts of crossover, and we also want to do it in a sane, robust, and especially clean way. The 
 
-PICTURE
+![Event diagram](https://github.com/WChrisK/Helion/blob/master/docs/wiki/resources/event-diagram.png)
+
+_(Black lines are some kind of connection by reference or event registration, red lines are event flows)_
 
 ## BSP
 
