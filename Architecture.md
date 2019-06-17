@@ -153,7 +153,7 @@ The utility package contains a lot of core classes that drive the engine and hel
 
 #### Assertions
 
-There are three kinds of assertions, which check for a condition at runtime and throw an exception if it fails. These are intended to be for developer error only. There are four types:
+There are four kinds of assertions, which check for a condition at runtime and throw an exception if it fails. These are intended to be for developer error only.
 
 1. **fail()**: When a code path should never be reached
 
@@ -161,9 +161,11 @@ There are three kinds of assertions, which check for a condition at runtime and 
 
 3. **invariant()**: Some condition during the middle of the operation that should hold
 
-4. **postcondition()**: 
+4. **postcondition()**: Checking that we're returning a valid object or the state upon exiting the function is correct
 
 These are only triggered in debug mode, and will be compiled out in release mode. Further, the way it accepts arguments prevents it from creating a temporary string as well which should help performance when a logging event is below a threshold for some log level.
+
+The above should be used everywhere you can, as it's much better to error out early in debug mode than let some bug sneak through. This is particularly important for complex things like the BSP builder where it's much easier for things to go south quickly due to the nature of the code required.
 
 For 2 - 4 above, the parameters are handled in a way where the first argument is the boolean condition that should be true (if false, it throws), and the sequence of arguments after it will be compiled into a string if the assertion is triggered. For example:
 
@@ -238,7 +240,9 @@ Expected<int, String> getSomething() {
 }
 ```
 
-Finally, checking for the presence should be done with the value in an `if` statement as follows:
+Note that as discussed earlier, the `String` error type is not needed as that's the default type value. It is just shown here for completeness reasons.
+
+Checking for the presence should be done with the value in an `if` statement as follows:
 
 ```cpp
 Optional<int> someValue = func();
@@ -250,9 +254,11 @@ if (someValue)
 //    // ...
 ```
 
+The same works for expected where the implicit boolean cast checks for whether the value exists, and it's false if it contains an error value.
+
 #### Streams
 
-One of the largest increases in code cleanliness was modelled after Java's Stream API that was released in Java 8. It provides a functional way of treating data structures which allows us to write much more condensed code.
+One of the largest increases in code cleanliness was modeled after Java's Stream API that was released in Java 8. It provides a functional way of treating data structures which allows us to write much more condensed code.
 
 The primary gain from this is significantly neater code. For example, suppose we had a list of objects and wanted to extract a value from some field and then multiply it by two and only take numbers greater than 100, the code looks like:
 
