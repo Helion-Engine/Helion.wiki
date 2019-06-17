@@ -137,23 +137,88 @@ There is no guarantee that a `MapEntryCollection` is valid, but there is a guara
 
 ## Project
 
+The `Project` is the heart of the program, as it's the collection of data for one or more wad/pk3 files. Its intent is to be a high level abstraction around a collection of archive files, which orchestrates all events for updating and creating maps, worlds, and editing the entries that belong to it. A `Project` can be seen as an actual project you release to the community.
+
+Each project is made up of one or more `ProjectComponent`s, which are simple wrapper and data cachers around a single archive (wad/pk3). There is an inherent order to these, so the first project components will have their resources overridden by resources in a later project component.
+
+As a metadata aggregator, it knows which 'project component's are yours and which ones are not, and will be able to retrieve one from the internet or some external source if it's missing. This way you don't need to bundle dependent wads with your program. This acts very similar to package managers like `Maven`, `NuGet`, `node`, `cargo`, etc.
+
 #### Entries
+
+The entry is the atomic building block of a project component and also an archive. It is a data container which consists of the raw data, the path inside the container it belongs to (such as a PK3, wad, etc), and the namespace it is located. All the entries that exist derive from `Entry`, and implement their own functionality on top of it.
+
+For example, a `PaletteEntry` adds on the functionality of having a Palette that can be used.
+
+Because an entry has to be the atomic unit, it needs to track some additional information like whether it is corrupt or if it has been changed. A corruption flag is necessary to tell any users that the resource should not be used (for example, a Palette not having 256 rgb colors). A changed flag is necessary for optimizations on choosing what needs to be re-compiled when a user needs to write their project to the disk.
 
 #### Archives
 
-#### Local Project
+A simple wrapper around a wad or pk3 file. This is a recursive structure, so archives can exist within archives.
 
-#### Remote Project
+#### Project types
 
-#### Project Component
+There are three different project types that are to be supported.
+
+1. **Local Project**: Something specifically for offline use, primarily for running single player games or testing things offline, or connecting to a server with when no collaborative elements are involved.
+
+2. **Remote Project**: A project that receives and sends updates to a remote server, which is primarily for collaboration on a map or project.
+
+3. **Hosted Project**: A project that acts as a server for (2) to connect to.
+
+#### Hierarchy
+
+Below is a simple hierarchy of a project that is made up of three files as an example, one of which is `DOOM2.WAD`. Notice how each file that is loaded is both its own project component and an archive. The reason the `ProjectComponent` exists is to be a wrapper for an `Archive` while also caching data that we will want to have quick access to. Being able to look up data in `O(1)` time instead of `O(n)` for `n` entries in an archive is very important to making the application run fast. As we can also see, each archive is made up of the lumps in the wad file. While there is no PK3 example in the following, it would have potentially a nested structure similar to a file tree view you see in operating system window implementations.
+
+```
+                Project
+               /   |   \
+              /    |    \
+             /     |     \
+            /      |      \
+      Project   Project   Project
+    Component  Component  Component
+        |          |          |
+     Archive      ...        ...      <---- DOOM2.WAD is an archive
+        |
+        +[PLAYPAL]                    <---- These are all entries
+        +[COLORMAP]
+        +[MAP01]
+        +[THINGS]
+        +[SIDEDEFS]
+        +...
+```
 
 ## Render
 
+We support multiple renderer types, with a primary focus on hardware rendering using the fastest techniques possible when utilizing the cutting edge Vulkan renderer. Every other renderer is around for legacy reasons.
+
+#### Software
+
+At some point a vanilla software renderer will be done. This may or may not be done similar to how QZDoom would do it (multithreaded renderer). The implementation is up in the air right now and as of writing this document, hasn't been started.
+
 #### OpenGL
+
+Designed to be a legacy implementation which supports OpenGL 3.0+, this is not meant to run fast. It will render the same way vanilla doom and (pretty much) all other ports render: via BSP traversal. This is slow and it sucks, but this renderer is designed to be fast and support older hardware from 2008 onwards.
 
 #### Vulkan
 
+In preliminary tests, a new hyper-optimized renderer crushed every other port in existence in terms of efficiency. We were running at many thousands of FPS where others struggle to get up to 300 FPS. It was originally written in modern OpenGL (4.4+) but maintaining a Vulkan branch and a modern OpenGL branch is too much work, so the modern OpenGL renderer has been abandoned and will be replaced with a Vulkan implementation.
+
+Reason being that anyone who could run OpenGL 4.4+ can run Vulkan, so there's no point in maintaining the same codebase. This may also allow us to exploit some of Vulkan's extra power that OpenGL hides from us.
+
 #### Rendering Commands
+
+To facilitate code that runs on all renderers and is agnostic of the renderer implementation, a rendering command queue is a series of rendering events that can be passed to any renderer and the exact same scene (minus the smoothing details, among other intricacies) should result. This also makes the code much more readable for us because we can do stuff like the following
+
+```cpp
+commands.drawImage("CONSOLE", 64, 64);
+commands.drawImage("CONSOLE", 64, 64);
+commands.drawString("Hello", "MyFont", 0, 32);
+commands.drawWorld(world, camera);
+/// etc...
+```
+
+and to which we can pass this into the renderer and it will do the right thing. This makes our rendering completely agnostic of the implementation and allows new renderers to be brought into existence very quickly as they will operate off of rendering commands.
 
 ## Resources
 
