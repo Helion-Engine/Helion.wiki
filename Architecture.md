@@ -121,6 +121,20 @@ This allows us to scale to an effectively unlimited amount of elements and also 
 
 ## Map
 
+The map is a shared construct that powers both the engine, and the map editor. The C# version was abandoned so we could have one shared codebase and use the code between both the engine and map editor. As such, this class contains the base elements shared between both.
+
+#### Creation
+
+An important invariant about a `Map` object is that if it exists, all its data is valid. It is possible that a mod may have corrupt data, and creating a map from it would likely lead to problems. To get around this, a map can only be created through a static helper function. No map can be brought into existence if its data is corrupt. As such, there is a multi-phase construction.
+
+1. The user creates some kind of project that populates all the files
+
+2. The entries for the project can be iterated over with a `ArchiveMapIterator` which generates `MapEntryCollection`s (this step is taken care of for you however with the `Project` class).
+
+3. A `Map` is created from a `MapEntryCollection`
+
+There is no guarantee that a `MapEntryCollection` is valid, but there is a guarantee that a `Map` is valid.
+
 ## Project
 
 #### Entries
@@ -142,6 +156,8 @@ This allows us to scale to an effectively unlimited amount of elements and also 
 #### Rendering Commands
 
 ## Resources
+
+This is a collection of all the different data structures for raw resources inside of an archive. This includes (but is not limited to) sounds, various content managers, resource namespaces, etc. It is designed to augment the `Entry` class and provide helper classes for collecting and managing resources in archive files.
 
 ## Subsystems
 
@@ -295,3 +311,13 @@ String newStr = upperStr.toString();
 This is particularly useful when dealing with map entry components and entry names since there are bugs where some of them are lower case when they should be upper case.
 
 ## World
+
+This is the world simulation, or the level that is played. It contains all the physics, collision detection, and other rendering structures needed to allow you to play the game. Because of the nature of the different world types that can exist, we have a few:
+
+1. **SinglePlayerWorld**: A world dedicated to offline play
+
+2. **ClientWorld**: Responsible for connecting to a server and populating itself with the appropriate data, while also handling things like clientside prediction
+
+3. **ServerWorld**: A world that runs only on a server, and communicates with connected clients while enforcing a final say in any matter
+
+4. **DemoWorld**: Similar to (1) but operates off of demo input
