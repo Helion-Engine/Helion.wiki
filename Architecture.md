@@ -143,14 +143,136 @@ This allows us to scale to an effectively unlimited amount of elements and also 
 
 ## Resources
 
+## Subsystems
+
+All the subsystems that can vary based on what implementations are used for various components are held here. For example, we may have different TTF font renders, various image reading libraries that we can plug in dynamically at runtime, and window management.
+
 ## Utilities
+
+The utility package contains a lot of core classes that drive the engine and help us create clean code. While a lot of these are straight forward, these are the core components which strongly influence the engine cleanliness.
+
+#### Assertions
+
+There are three kinds of assertions, which check for a condition at runtime and throw an exception if it fails. These are intended to be for developer error only. There are four types:
+
+1. **fail()**: When a code path should never be reached
+
+2. **precondition()**: When some value passed into the function/constructor is invalid
+
+3. **invariant()**: Some condition during the middle of the operation that should hold
+
+4. **postcondition()**: 
+
+These are only triggered in debug mode, and will be compiled out in release mode. Further, the way it accepts arguments prevents it from creating a temporary string as well which should help performance when a logging event is below a threshold for some log level.
+
+For 2 - 4 above, the parameters are handled in a way where the first argument is the boolean condition that should be true (if false, it throws), and the sequence of arguments after it will be compiled into a string if the assertion is triggered. For example:
+
+```cpp
+precondition(map.isValid(), "Map ", mapName, " is not valid!");
+```
+
+If `mapName` is a struct/class object, then it will invoke the `toString()` method on that object. If it is a primitive type, it will invoke the `std::to_string()` function to get the appropriate value.
 
 #### Aliases
 
+We want to be able to swap out various implementations as needed. For example, by default we use the standard library for things like `std::vector` for our array lists, `std::unordered_map` for our hashmaps, etc.
+
+However swapping out a better data structure at a later point would require us to do a significant amount of replacing to make that work. As a real example, Google's Abseil library has a better hash map implementation that we would like to use. By using type aliases, we're able to swap them out without any problems.
+
+This also allows us to name them better and follow naming conventions. For example, we have
+
+```cpp
+template <typename K, typename V>
+using HashMap = std::unordered_map<K, V>;
+```
+
+and when we want to update this to say Abseil's hashmap, we just change the above to
+
+```cpp
+template <typename K, typename V>
+using HashMap = absl::flat_hash_map<K, V>;
+```
+
+thus giving all our implementations a nice speed up.
+
+Finally it allows us to rename some common names to more modern-language names. You will see collection names like `ArrayList`, `HashMap`, etc provided. Anyone familiar with modern static typed languages will immediately know what these data structures do.
+
+#### Container
+
+Any custom containers that do more specialized work than what is provided by libraries go here. This also will contain extensions of the standard library classes that provide helper methods sorely missing from such implementations. In languages like Java, C#, Python, JavaScript, etc, they all have much stronger core libraries than C++ does. Convenience methods that allow us to write better code are present in these implementations.
+
 #### Optional<> and Expected<>
+
+A rule of this project is that we don't throw exceptions unless it's a fatal circumstance that should never happen (ex: a renderer not being present). To get around error statuses which are sometimes very inconvenient and unclear, we have two classes: `Optional<T>` and `Expected<T>` (and `Expected<T, E>`).
+
+The `Optional` class represents a possibly missing value. The missing value also should be extremely obvious as to why such a value would be missing. For example, checking for an element in a map has an extremely obvious reason for an empty optional being returned. If you want to return some kind of 'error' value on failure, then you should use `Expected<>`.
+
+The `Expected` class contains a value, or an error (and not both). This is for when you want to pass on error information to the caller. The second template parameter (the error type) is optional, as it defaults to `String` since thus far 100% of the cases being used in this project have all used the String type as the error propagation, but if you find the need for something other than a string to be returned you can use that instead.
+
+There is one catch with using these classes. When you are making an optional, you can either do:
+
+```cpp
+Optional<int> emptyOptional = {};
+Optional<int> optionalWithValue = { 1 };
+
+Optional<String> getSomething() {
+    return "Will be constructed into a String! Less code/symbols to write!";
+}
+```
+
+However for an `Expected`, using `{}` will try to generate the value which is very likely not what you want. For example:
+
+```cpp
+Expected<int, String> getSomething() {
+    // This will return an expected with an integer value (probably some undefined value as well)
+    return {};
+}
+```
+
+The proper way to return an unexpected value is:
+
+```cpp
+Expected<int, String> getSomething() {
+    return make_unexpected("Error result");
+}
+```
 
 #### Streams
 
+One of the largest increases in code cleanliness was modelled after Java's Stream API that was released in Java 8. It provides a functional way of treating data structures which allows us to write much more condensed code.
+
+The primary gain from this is significantly neater code. For example, suppose we had a list of objects and wanted to extract a value from some field and then multiply it by two and only take numbers greater than 100, the code looks like:
+
+```cpp
+myStructs.map(&MyStruct::num)
+         .map(mulByTwo)
+         .filter([](int n) { return n > 100; });
+```
+
+The above example shows how we can take an `ArrayList` of `MyStruct` objects, then map them to a member variable, then pass in a function to multiply them by two, and then filter out any variables with a lambda that are not greater than one hundred.
+
+While the example is simple, its real power shines through when you need to do many complex things and want them to be abstracted away. For simple examples it might just be better to do a simple for-each loop if it writes less code. However for the cases where there's a lot of steps and intermediates, code can be made significantly cleaner by using this API.
+
+As per everything in the codebase, if streams are more verbose than a simpler method then you should never use streams. If streams gives you less code and cleaner logic, you should use them.
+
+For a final note, there is a slight performance penalty right now since every mutating step creates a new map. In the future, a good implementation would be a sequence of functions that are applied to each value so we use `O(n)` space most (or `O(1)` at least if there's no map/filter invocations). This would be a good feature to implement, or possibly we should move to `ranges-v3`.
+
 #### String
+
+The custom string class we have built in is designed to operate very similarly to how C# and Java handle their strings. It also allows us to switch to UTF-8 support later on when the time is right.
+
+There are some useful functions in the string class, one of which is `String::from(...)`, which takes a list of arguments and casts them to a string and compiles the string for you. It will convert primitives properly to a string, and if it is an object then it will call the `toString()` member function on that class. There will be a compile time error if the mentioned member function does not exist.
+
+#### UpperString
+
+This is the same as the String class, but it holds an invariant whereby it contains only upper case characters. There are times where we want to only operate on upper case strings, and this class takes care of that. It's easy to convert from one to the other as well:
+
+```cpp
+String str = "hello";
+UpperString upperStr = str;
+String newStr = upperStr.toString();
+```
+
+This is particularly useful when dealing with map entry components and entry names since there are bugs where some of them are lower case when they should be upper case.
 
 ## World
