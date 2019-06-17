@@ -1,16 +1,14 @@
-# Architecture
-
 The following is a high level overview of the major components that make up each folder in the source tree.
 
 A key theme is that there are no global variable dependencies. The only exception is the logger (which is the only exception that is made to this rule). Everything else must be passed in to the constructor or provided as an argument to a function/constructor.
 
 ## Event Propagation
 
-One of the biggest challenges in this project is that we are managing many components with significant amounts of crossover, and we also want to do it in a sane, robust, and especially clean way. The 
+One of the biggest challenges in this project is that we are managing many components with significant amounts of crossover, and we also want to do it in a sane, robust, and especially clean way. To make it so updates are correctly propagated throughout the components, the observer pattern is implemented in the form of events. The following image sums up the current event flows in the application (note this may not be exactly up to date but is a good enough picture):
 
 ![Event diagram](https://github.com/WChrisK/Helion/blob/master/docs/wiki/resources/event-diagram.png)
 
-_(Black lines are some kind of connection by reference or event registration, red lines are event flows)_
+_(Black lines are some kind of connection by reference/owning the object, red lines are event flows)_
 
 ## BSP
 
@@ -90,6 +88,36 @@ As soon as a collection is polled, its state is cleared and is ready to start co
 This becomes useful if someone presses two keys in very rapid succession and you don't want to have to implement your own 'pruning' of input. For example, when ticking a world you want to only evaluate movement if some movement/strafe key was pressed. If the user presses the key 5x during the period of one gametick (not saying this is physically possible but let's pretend it is) then you only want to know whether or not they pressed it that gametick. The `InputCollection` for the tick collection will only know that a press has occurred, and then can forward that information as needed.
 
 ## Layer
+
+The engine has multiple components to render. It might be rendering multiple viewpoints (window in window, similar to ZDaemon's duel PIP viewer), it can be rendering a console on top of everything, or rendering a stack of windows, or all of the above. There needs to be some way to manage this, and it is done through a stack-based data structure called a `Layer`.
+
+A `Layer` handles three things:
+
+1. It is placed on a stack that has a recursive definition, so order is controlled based on where we want it to appear and stacks may be recursively nested in other stacks
+
+2. Input handling order, whereby consumable input collections are consumed from the top of the stack downwards
+
+3. Rendering order, so lower layers at the bottom of the stack are rendered first so other rendering events occur over them
+
+For example, suppose someone was in a game and then they went to the main menu, and then opened up a sub menu for setting sound, and then they opened the console. The stack would look as follows:
+
+```
++                +
+|    Console     |
++----------------+
+| +            + |
+| | Sound menu | |
+| +------------+ |
+| | Main menu  | |
+| +------------+ |
++----------------+
+|     World      |
++----------------+
+```
+
+In this case each stack will be traversed in a top down order and handled recursively (in the case of input) or the reverse direction in rendering.
+
+This allows us to scale to an effectively unlimited amount of elements and also add in very dynamic components without needing to worry about the overhead of ordering such components. For example, suppose we wanted to add an aim training mode. Instead of worrying about which order to draw it in, we just make sure it comes after the menu and before the world in the above diagram. This is achieved with a floating point ordering value that each stack must implement (the stacks will be sorted based on this value). This may make the definition of a 'stack' possibly not as correct since it's more of an ordered list, but it can be treated like a stack since pressing `Esc` or some other action will pop off the top.
 
 ## Map
 
