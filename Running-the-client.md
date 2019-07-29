@@ -1,4 +1,4 @@
-# Getting the .NET framework runtime.
+# Getting the .NET framework runtime
 
 You may need the [https://dotnet.microsoft.com/download/dotnet-framework/net48](.NET 4.8 runtime) to run the executable.
 
