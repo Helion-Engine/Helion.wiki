@@ -1,6 +1,6 @@
 # Getting the .NET framework runtime
 
-You may need the [https://dotnet.microsoft.com/download/dotnet-framework/net48](.NET 4.8 runtime) to run the executable.
+You may need the [.NET 4.8 runtime](https://dotnet.microsoft.com/download/dotnet-framework/net48) to run the executable.
 
 # Getting levels ready to play
 
