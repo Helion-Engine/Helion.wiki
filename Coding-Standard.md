@@ -32,6 +32,10 @@ you can do:
 public bool Something() => something + anotherThing < 5;
 ```
 
+If the return line is too long then do it the top way instead of the bottom way (above).
+
+Now while I abused it to set values, I've decided that I'd disallow that now (and if I forgot to fix that anywhere, please fix it for me in a PR or let me know so I can fix it). It's easier for me to associate `=>` for functions as returning a value rather than invoking a single expression that is void.
+
 ### **Local functions are okay to use, especially in performant areas over lambdas** 
 
 This has been great in the physics code, feel free to use it wherever. I don't think we'd want a nested local function inside of a local function, but it'd have to be evaluated on a case-by-case basis.
