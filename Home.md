@@ -1,1 +1,1 @@
-For the wiki, see [this](https://github.com/WChrisK/Helion/blob/master/docs/wiki/Main.md)!
+Check the sidebar for all the information!
