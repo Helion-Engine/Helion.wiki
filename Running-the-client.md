@@ -17,7 +17,7 @@ _Note:_ If you get a permission denied, make sure `Read-Only` is not set on the 
 2. **Pick a level to warp to** (_temporary, when we have a console you can just type 'map MAP01'_)
 
 ```bash
-Client.exe -f DOOM2GL.WAD something.wad --warp 1
+Client.exe -f DOOM2GL.WAD C:\MyWads\something.wad --warp 1
 ```
 
 As of writing there is no console for warping, that will be fixed likely within 7-8 days of writing this entry
