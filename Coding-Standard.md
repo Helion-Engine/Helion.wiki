@@ -33,3 +33,11 @@ public bool Something() => something + anotherThing < 5;
 This has been great in the physics code, feel free to use it wherever. I don't think we'd want a nested local function inside of a local function, but it'd have to be evaluated on a case-by-case basis.
 
 - **Check Util/Extensions/ for any extension types.** Extensions are very awesome, you should try those out or add any if a [standard] library class is missing anything.
+
+- **Private member variables should use a `m_` prefix.** This is something that took a bit to get used to, but C# conventions in most projects either do `_` or `m_` for private variables (and everything else is `PascalCase`).
+
+The reason I didn't go with `_` is that it felt really hard to read compared to `m_`, and the gap that is created from a period followed by an underscore was something that I could not get used to no matter how hard I tried. Since projects also use `m_` and that was easier on my eyes than an underscore, I went with that. If there was no `m_` then I'd probably have just gone with the underscore anyways because that is what a large bulk of the C# projects do.
+
+You may be wondering why any prefix is used at all, instead of `camelCase`. While this is something I'd do if it was Go or Java or JavaScript (...etc) as that is the standard there, my goal is to follow the C# conventions that the community takes part of. Virtually every project I came across used `_` or `m_`, so I decided I'd follow what the community generally does. As a side effect, I no longer have accidental shadowing of variables in the constructor which has burned me a few times in C++ when I couldn't use the initialization lists after the constructor.
+
+It took me around 3-4 weeks to force myself to get used to it, and it's no longer an issue for me.
