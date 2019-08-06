@@ -2,7 +2,9 @@ We have StyleCop in this project, so a significant amount of coding standard doc
 
 The following are some things to keep in mind while making your code:
 
-- **Nullable references is turned on (as we're on C# 8 at the time of writing).** This means you cannot declare a field and set it to `null` without it having a question mark next to it (unless you set it in the constructor):
+- **Nullable references is turned on (as we're on C# 8 at the time of writing)** 
+
+This means you cannot declare a field and set it to `null` without it having a question mark next to it (unless you set it in the constructor):
 
 ```cs
 public class MyClass 
@@ -13,7 +15,9 @@ public class MyClass
 
 This helps us avoid null reference exceptions completely. You can also condense code with the [null-coalescing operator](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-coalescing-operator) or invoking things like `Object?.Member` in the case of it being null.
 
-- **You can convert one liners into the arrow notation.** This means if you have
+- **You can convert one liners into the arrow notation**
+
+This means if you have
 
 ```cs
 public bool Something() 
@@ -28,13 +32,17 @@ you can do:
 public bool Something() => something + anotherThing < 5;
 ```
 
-- **Local functions are okay to use, especially in performant areas over lambdas.** 
+- **Local functions are okay to use, especially in performant areas over lambdas** 
 
 This has been great in the physics code, feel free to use it wherever. I don't think we'd want a nested local function inside of a local function, but it'd have to be evaluated on a case-by-case basis.
 
-- **Check Util/Extensions/ for any extension types.** Extensions are very awesome, you should try those out or add any if a [standard] library class is missing anything.
+- **Check Util/Extensions/ for any extension types** 
 
-- **Private member variables should use a `m_` prefix.** This is something that took a bit to get used to, but C# conventions in most projects either do `_` or `m_` for private variables (and everything else is `PascalCase`).
+Extensions are very awesome, you should try those out or add any if a [standard] library class is missing anything.
+
+- **Private member variables should use a `m_` prefix** 
+
+This is something that took a bit to get used to, but C# conventions in most projects either do `_` or `m_` for private variables (and everything else is `PascalCase`).
 
 The reason I didn't go with `_` is that it felt really hard to read compared to `m_`, and the gap that is created from a period followed by an underscore was something that I could not get used to no matter how hard I tried. Since projects also use `m_` and that was easier on my eyes than an underscore, I went with that. If there was no `m_` then I'd probably have just gone with the underscore anyways because that is what a large bulk of the C# projects do.
 
