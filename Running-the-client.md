@@ -9,7 +9,7 @@ After setting it up in the IDE, you need to do a few things _temporarily_ to run
 1. **Choose the files you want to run** with `-f` (or `--file`), example:
 
 ```bash
-Client.exe -f DOOM2.WAD something.wad
+Client.exe -f DOOM2.WAD C:\MyWads\something.wad
 ```
 
 _Note:_ If you get a permission denied, make sure `Read-Only` is not set on the file permissions if you are on Windows. This will be fixed soon and is at the time of writing a tracked issue on this repository.
