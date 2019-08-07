@@ -52,4 +52,4 @@ The reason I didn't go with `_` is that it felt really hard to read compared to 
 
 You may be wondering why any prefix is used at all, instead of `camelCase`. While this is something I'd do if it was Go or Java or JavaScript (...etc) as that is the standard there, my goal is to follow the C# conventions that the community takes part of. Virtually every project I came across used `_` or `m_`, so I decided I'd follow what the community generally does. As a side effect, I no longer have accidental shadowing of variables in the constructor which has burned me a few times in C++ when I couldn't use the initialization lists after the constructor.
 
-It took me around 3-4 weeks to force myself to get used to it, and it's no longer an issue for me.
+It doesn't take too long to get used to it!
