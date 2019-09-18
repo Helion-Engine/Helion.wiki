@@ -1,10 +1,12 @@
 # Getting the .NET framework runtime
 
-You may need the [.NET 4.8 runtime](https://dotnet.microsoft.com/download/dotnet-framework/net48) to run the binaries.
+You will need the latest version of .NET Core 3.0, which can be found: https://dotnet.microsoft.com/download/dotnet-core/3.0
 
 # Getting levels ready to play
 
-After setting it up in the IDE, you need to do a few things _temporarily_ to run the game.
+After you build, you can either point the config to a directory, or you can copy all the wads into your build folder. One thing I do is put all my wads in some directory (ex: `D:\Helion`) and then set that to be my working directory. When I run it, then it'll save/write the `config.ini` there which you can use to set your additional wad paths.
+
+File loading is best done through the IDE for now (but `load WADHERE.wad` may work, though I don't know how well it does at the moment):
 
 1. **Choose the files you want to run** with `-f` (or `--file`), example:
 
@@ -20,4 +22,4 @@ _Note:_ If you get a permission denied, make sure `Read-Only` is not set on the 
 Client.exe -f DOOM2.WAD C:\MyWads\something.wad --warp 1
 ```
 
-As of writing there is no console for warping, that will be fixed likely within 7-8 days of writing this entry
+If you want, you can omit this step entirely and type `map map01` in the console.
