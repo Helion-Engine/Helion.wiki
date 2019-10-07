@@ -50,7 +50,7 @@ This allows us to mutate map elements at runtime so the BSP builder doesn't cras
 
 Here is an example of some compatibility text:
 
-```json
+```cs
 "MYFILE.WAD"
 {
     map "MAP01"
@@ -90,7 +90,7 @@ LINE_DELETE = "line" <ID> "delete" ";"
 
 You can specify the wad/pk3 by either name, or hash. If you provide the name, it is case-insensitive but must have the extension. If you provide the hash, it will match any file that has the hash. You may combine them together by having as many archive names and hashes as you want, they will each create their own definition and apply them as needed. This means if you have a definition like:
 
-```json
+```cs
 "MYWAD.WAD"
 "EC74D247D6A64A48C89407539844E1C6"
 "MYWAD-NEW.WAD"
