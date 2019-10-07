@@ -87,10 +87,11 @@ The format is as follows (where `DEFINITION` is the top level definition):
 DEFINITION = <WADS/HASHES>+ { <MAP>* }
 WADS/HASHES = 32-char string OR wad name as a string
 MAP = "map" <MAP_NAME> { <OPTION>* }
-OPTION = <LINE_SPLIT> | <LINE_SET> | <LINE_DELETE>
+OPTION = <LINE_SPLIT> | <LINE_SET> | <LINE_DELETE> | <SIDE_SET>
 LINE_SPLIT = "line" <ID> "split" <ID> <ID> "vertex" <ID> ";"
-LINE_SET = "line" <ID> "set" ["start" <ID>] ["end" <ID>] ["front" <ID>] ["back" (<ID> | "none")] ";"
+LINE_SET = "line" <ID> "set" ["flip"] ["start" <ID>] ["end" <ID>] ["front" <ID>] ["back" (<ID> | "none")] ";"
 LINE_DELETE = "line" <ID> "delete" ";"
+SIDE_SET = "side" <ID> "set" ["lower" <TEXTURE>] ["middle" <TEXTURE>] ["upper" <TEXTURE>] ";"
 ```
 
 You can specify the wad/pk3 by either name, or hash. If you provide the name, it is case-insensitive but must have the extension. If you provide the hash, it will match any file that has the hash. You may combine them together by having as many archive names and hashes as you want, they will each create their own definition and apply them as needed. This means if you have a definition like:
@@ -106,7 +107,6 @@ You can specify the wad/pk3 by either name, or hash. If you provide the name, it
 ```
 
 Then the following definitions will be applied to any wad file with the name "mywad.wad" or "mywad-new.wad", or any file that has the same hash as the above. It is _not_ going to require that all of them be met or that it matches some name and hash, it will apply to the archive if it matches one or more of the identifiers you provide. This allows us to support wads that have been renamed but have the data unchanged, or supports multiple names of a wad in case the author did something like that.
-
 
 It is important to note that these are resolved _in the order they are declared_, which means for example if you want to split a line at a vertex that does not exist, then you should write a line in the compatibility file that creates the vertex before you use the ID of the new vertex.
 
@@ -129,7 +129,7 @@ Splits a line at a vertex and generates two children lines. The original line is
 
 **line** *ID* **set** [**flip**] [**start** *newStartID*] [**end** *newEndID*] [**front** *newFrontSideID*] [**back** (*newBackSideID* | **none**)]
 
-- *ID*: The ID of the line to split
+- *ID*: The ID of the line to set
 - *newStartID*: The ID of the vertex to set to for the starting vertex
 - *newEndID*: Same as the above but for the ending vertex
 - *newFrontSideID*: The ID of the side to set for the front
@@ -148,3 +148,14 @@ In the case of changing or setting the back, an option exists to remove the back
 - *ID*: The ID of the line to delete
 
 Deletes a line from existing. Most commonly used when there's a one-sided line that should not exist and causes issues with the BSP builder.
+
+### Line Setting
+
+**side** *ID* **set** [**lower** *textureName*] [**middle** *textureName*] [**upper** *textureName*]
+
+- *ID*: The ID of the side to set 
+- *textureName*: The name of the texture to set on the wall component
+
+Sets certain properties on a line that are missing or should be changed. 
+
+The only requirement right now is that they be in order (so you must do `lower` before `middle`, and both before `upper`).
