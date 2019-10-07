@@ -43,3 +43,34 @@ font RandomFont
     }
 }
 ```
+
+## Compatibility
+
+This allows us to mutate map elements at runtime so the BSP builder doesn't crash. It also can allow us to change things in the map that may be wrong or missing. It works by having a wad/hash being provided, and then specifying a map, and then specifying what should change in the map.
+
+Here is an example of some compatibility text:
+
+```
+"MYFILE.WAD"
+{
+    map "MAP01"
+    {
+        line 88 split 1 2 vertex 4;
+        line 786 set front 442 back 443;
+    }
+    
+    map "HELLO"
+    {
+        line 42 delete;
+        line 83 set back 127;
+    }
+}
+
+"9407539844E1C6EC74D247D6A64A48C8"
+{
+    map "MAP30"
+    {
+        line 123 delete;
+    }
+}
+```
