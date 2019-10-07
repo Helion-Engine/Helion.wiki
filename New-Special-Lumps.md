@@ -123,7 +123,7 @@ The following is a list of how the options work:
 - *newEndID*: Same as the above except for the middle to ending vertex, which should be a line ID that has not been used yet
 - *vertexID*: The vertex ID that is to be on the middle
 
-Splits a line at a vertex and generates two children lines. The original line is removed. This is used in maps where the map editor didn't fuse a line with another line and results in weird geometry. A good example of this is Doom 2 map02. It is not uncommon to need to do more processing on the line after it has been split, as usually map editors would turn one of them into a two sided line.
+Splits a line at a vertex and generates two children lines. The original line is removed. This is used in maps where the map editor didn't fuse a line with another line and results in weird geometry. It is not uncommon to need to do more processing on the line after it has been split, as usually map editors would turn one of them into a two sided line.
 
 ### Line Setting
 
