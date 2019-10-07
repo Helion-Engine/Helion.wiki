@@ -149,7 +149,7 @@ In the case of changing or setting the back, an option exists to remove the back
 
 Deletes a line from existing. Most commonly used when there's a one-sided line that should not exist and causes issues with the BSP builder.
 
-### Line Setting
+### Side Setting
 
 **side** *ID* **set** [**lower** *textureName*] [**middle** *textureName*] [**upper** *textureName*]
 
