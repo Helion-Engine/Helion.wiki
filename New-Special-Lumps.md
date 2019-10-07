@@ -78,7 +78,7 @@ Here is an example of some compatibility text:
 
 The format is as follows (where `DEFINITION` is the top level definition):
 
-```
+```cs
 DEFINITION = <WADS/HASHES>+ { <MAP>* }
 WADS/HASHES = 32-char string OR wad name as a string
 MAP = "map" <MAP_NAME> { <OPTION>* }
