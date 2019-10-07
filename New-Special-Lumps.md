@@ -1,3 +1,8 @@
+# Special Lumps
+
+- [Fonts](#Fonts)
+- [Compatibility](#Compatibility)
+
 ## Fonts
 
 Used to define fonts with a bit more control over what letter represents what. The definitions look like:
