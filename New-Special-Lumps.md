@@ -122,7 +122,7 @@ Splits a line at a vertex and generates two children lines. The original line is
 
 ### Line Setting
 
-**line** *ID* **set** [**start** *newStartID*] [**end** *newEndID*] [**front** *newFrontSideID*] [**back** (*newBackSideID* | "none")]
+**line** *ID* **set** [**start** *newStartID*] [**end** *newEndID*] [**front** *newFrontSideID*] [**back** (*newBackSideID* | **none**)]
 
 - *ID*: The ID of the line to split
 - *newStartID*: The ID of the vertex to set to for the starting vertex
@@ -130,7 +130,7 @@ Splits a line at a vertex and generates two children lines. The original line is
 - *newFrontSideID*: The ID of the side to set for the front
 - *newBackSideID*: Same as the above but for the back
 
-Sets certain properties on a line that are missing. In the case of changing or setting the back, an option exists to remove the back line if needed by using the value `none` instead of an ID. This turns a two-sided line into a one-sided line.
+Sets certain properties on a line that are missing. In the case of changing or setting the back, an option exists to remove the back line if needed by using the value `none` instead of an ID. This turns a two-sided line into a one-sided line. Note that the square brackets mean 'optional', so you can provide zero or more of the stuff in the brackets. The only requirement right now is that they be in order (so you must do `end` after `start` if you do both, not before it).
 
 ### Line Deletion
 
