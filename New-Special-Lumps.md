@@ -127,7 +127,7 @@ Splits a line at a vertex and generates two children lines. The original line is
 
 ### Line Setting
 
-**line** *ID* **set** [**start** *newStartID*] [**end** *newEndID*] [**front** *newFrontSideID*] [**back** (*newBackSideID* | **none**)]
+**line** *ID* **set** [**flip**] [**start** *newStartID*] [**end** *newEndID*] [**front** *newFrontSideID*] [**back** (*newBackSideID* | **none**)]
 
 - *ID*: The ID of the line to split
 - *newStartID*: The ID of the vertex to set to for the starting vertex
@@ -136,6 +136,8 @@ Splits a line at a vertex and generates two children lines. The original line is
 - *newBackSideID*: Same as the above but for the back
 
 Sets certain properties on a line that are missing or should be changed. 
+
+If the line should be flipped, the convenience value of `flip` can be used instead of writing something like `set start E end S` where the start was originally S and end was originally E. I figured seeing `flip` is more convenient to read and write since it's not immediate from a `set start _ end _` that you're flipping a line.
 
 In the case of changing or setting the back, an option exists to remove the back line if needed by using the value `none` instead of an ID. This turns a two-sided line into a one-sided line. Note that the square brackets mean 'optional', so you can provide zero or more of the stuff in the brackets. The only requirement right now is that they be in order (so you must do `end` after `start` if you do both, not before it).
 
