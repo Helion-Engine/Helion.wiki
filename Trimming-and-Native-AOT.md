@@ -16,7 +16,7 @@ The coding patterns discussed in this document are implemented in a simple proje
 ## Serialization and Deserialization
 The popular `Newtonsoft.Json` library includes many features, such as support for .NET DataTables, that are not amenable to trimming.  Using this library will produce a large volume of trim warnings.  We recommend using `System.Text.Json` instead, as this provides trim-friendly methods for serialization and deserialization.  Note that System.Text.Json is not a 100% drop-in replacement for Newtonsoft.Json--it has different default behaviors when serializing and deserializing some types, and there are cases where you may need to write custom converters.  Be careful to ensure that you have sufficient test coverage for any code paths you might break.
 
-All types must be known at compile time.  System.Text.Json recommends the use of a "serialization context" so that the compiler can generate the necessary code for the types you expect to see.
+To support trimmable serialization and deserialization, all types must be known at compile time.  System.Text.Json recommends the use of a "serialization context" so that the compiler can generate the necessary code for the types you expect to see.
 
 For example, if we have a model class that looks like this:
 ```
