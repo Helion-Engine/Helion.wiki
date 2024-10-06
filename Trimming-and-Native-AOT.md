@@ -32,9 +32,6 @@ We can create a serialization context for it that looks like this:
 ```
     using System.Text.Json.Serialization;
 
-    // This serialization context allows the compiler to generate code for types it expects to see when
-    // serializing our example class.  This is necessary for trimmed and AOT builds.
-
     [JsonSourceGenerationOptions(
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull | JsonIgnoreCondition.WhenWritingDefault,
     PropertyNameCaseInsensitive = true,
@@ -54,4 +51,94 @@ string serialized = JsonSerializer.Serialize(objectToSerialize, typeof(JsonSeria
 We can also deserialize using the same context:
 ```
 JsonSerializableClass? deserialized = JsonSerializer.Deserialize(serialized, typeof(JsonSerializableClass), JsonSerializableClass_SerializationContext.Default) as JsonSerializableClass;
+```
+
+Since the types required are all known at compile time, this program can be trimmed or compiled ahead-of-time without any issues.
+
+## Enums
+The type of an enumeration must be known at compile time.  If we need to get all of the possible values of an enum, we must specify its type in a generic type constraint.  The following code will generate a trim warning:
+```
+Enum.GetValues(typeof(Enum1))
+```
+
+This code, however, fully specifies the type and will not generate a trim warning:
+```
+Enum.GetValues<Enum1>();
+```
+
+If you have code that needs to get all of the possible values of an enumeration in a context where you cannot write a generic method or class, you might want to pre-compute a static dictionary containing all of known enumerations and their possible values, keyed by Type.
+
+## Reflection
+Helion's configuration settings are stored in a complex class hierarchy.  They are serialized to, and deserialized from, an .ini file that is organized as a set of key-value pairs.  This poses some similar concerns to Json serialization, except we need to solve many of the problems ourselves.
+
+Assume we have the following class hierarchy, and we want to recursively list out all of the field values, perhaps to store them in a file or dictionary:
+```
+    public class SelfReflectingClass1
+    {
+        public string? StringValue;
+        public int IntValue;
+        public SelfReflectingClass1? RecursiveMember;
+        public SelfReflectingClass2? SelfReflectingClass2Member;
+    }
+
+    public class SelfReflectingClass2
+    {
+        public double DoubleValue;
+    }
+```
+
+We cannot just use reflection across `SelfReflectingClass1` and its children, because the compiler is not smart enough to know the types at compile time.  However, we _can_ write something like this, in which a generic type is annotated with an attribute that tells the compiler to preserve type information (the `[DynamicallyAccessedMembers]` attribute):
+
+```
+    public abstract class SelfReflector<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] T> : ISelfReflector
+        where T : SelfReflector<T>
+    {
+        public List<string> GetFieldValuesRecursively()
+        {
+            List<string> fieldValues = new();
+            FieldInfo[] fields = typeof(T).GetFields();
+
+            foreach (FieldInfo f in fields)
+            {
+                object? value = f.GetValue(this);
+                if (value is ISelfReflector)
+                {
+                    // Recursive step
+                    fieldValues.AddRange((value as ISelfReflector)!.GetFieldValuesRecursively());
+                }
+                else if (value != null)
+                {
+                    fieldValues.Add(value?.ToString() ?? "Unknown value");
+                }
+            }
+
+            return fieldValues;
+        }
+    }
+
+    public interface ISelfReflector
+    {
+        List<string> GetFieldValuesRecursively();
+    }
+```
+
+Then, we can make our other classes inherit from this generic type:
+```
+    public class SelfReflectingClass1 : SelfReflector<SelfReflectingClass1>
+    { 
+        // Contents unchanged from previous example
+    }
+
+    public class SelfReflectingClass2 : SelfReflector<SelfReflectingClass2>
+    {
+        // Contents unchanged from previous example
+    }
+```
+
+We can then call `GetFieldValuesRecursively()` on an object based upon one of these types:
+```
+SelfReflectingClass1 c1 = new SelfReflectingClass1();
+// Perhaps set some values here
+
+List<string> valuesAsStrings = c1.GetFieldValuesRecursively();
 ```
