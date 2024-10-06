@@ -142,3 +142,5 @@ SelfReflectingClass1 c1 = new SelfReflectingClass1();
 
 List<string> valuesAsStrings = c1.GetFieldValuesRecursively();
 ```
+
+Similar techniques can be used to set field values, or enumerate methods on types.  The main complication is that all types need to be known at compile time, so any reflection must happen on `typeof(SomeSpecificClassType)`, not upon the output of `someObject.GetType()`.
