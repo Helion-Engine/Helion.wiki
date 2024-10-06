@@ -3,7 +3,7 @@ In .NET, it is possible to use native libraries for any supported target platfor
 ## Portability Considerations
 On both Windows and Linux, libraries (.DLLs on Windows, .so files on Linux) tend to reference other libraries.  This can be problematic if you are trying to ship dependencies that otherwise are unlikely to exist on the target machine.
 
-Where possible, you will probably want to either compile third-party libraries with options that minimize unnecessary dependencies, or statically link copies of those dependencies.  These are beyond the scope of this document, as they might vary greatly between build systems.  Additionally, some libraries might _dynamically_ attempt to load their dependencies, and there is no one-size-fits-all approach to finding these.
+Where possible, you will probably want to either compile third-party libraries with options that minimize unnecessary dependencies, or statically link copies of those dependencies.  These topics are beyond the scope of this document, as they might vary greatly between build systems and require knowledge of native tools.  Additionally, some libraries might _dynamically_ attempt to load their dependencies, and there is no one-size-fits-all approach to finding these.
 
 ### Windows (Visual Studio required)
 1. From a Visual Studio command line, run `dumpbin /DEPENDENTS <your file>`.  The resulting listing will contain the files on which the library depends.
