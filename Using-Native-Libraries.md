@@ -1,4 +1,3 @@
-# Using Native Libraries
 In .NET, it is possible to use native libraries for any supported target platform by writing or generating a Platform Invoke (P/Invoke) wrapper.
 
 ## Portability Considerations
