@@ -66,7 +66,7 @@ This code, however, fully specifies the type and will not generate a trim warnin
 Enum.GetValues<Enum1>();
 ```
 
-If you have code that needs to get all of the possible values of an enumeration in a context where you cannot write a generic method or class, you might want to pre-compute a static dictionary containing all of known enumerations and their possible values, keyed by Type.
+To support code that needs to get all of the possible values of an enumeration in a context where we cannot write a generic method or class, we may need to pre-compute a static dictionary containing all of known enumerations and their possible values, keyed by Type.
 
 ## Reflection
 Helion's configuration settings are stored in a complex class hierarchy.  They are serialized to, and deserialized from, an .ini file that is organized as a set of key-value pairs.  This poses some similar concerns to Json serialization, except we need to solve many of the problems ourselves.
