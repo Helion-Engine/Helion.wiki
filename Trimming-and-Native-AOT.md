@@ -10,8 +10,48 @@ Note that AOT also requires a native toolchain (LLVM on Linux, the VS C/C++ comp
 
 This document focuses on coding pattern accommodations for trimmed and AOT deployment.  For documentation on enabling trimming, trim analyzers, or AOT, please see the Microsoft documentation.
 
+## Example Repository
+The coding patterns discussed in this document are implemented in a simple project in [this repository](https://github.com/lemming104/TrimAndAOTExamples).
+
 ## Serialization and Deserialization
 The popular `Newtonsoft.Json` library includes many features, such as support for .NET DataTables, that are not amenable to trimming.  Using this library will produce a large volume of trim warnings.  We recommend using `System.Text.Json` instead, as this provides trim-friendly methods for serialization and deserialization.
 
 All types must be known at compile time.  System.Text.Json recommends the use of a "serialization context" so that the compiler can generate the necessary code for the types you expect to see.
 
+For example, if we have a model class that looks like this:
+```
+    public class JsonSerializableClass
+    {
+        public string? StringField;
+
+        public int IntField;
+    }
+```
+
+We can create a serialization context for it that looks like this:
+```
+    using System.Text.Json.Serialization;
+
+    // This serialization context allows the compiler to generate code for types it expects to see when
+    // serializing our example class.  This is necessary for trimmed and AOT builds.
+
+    [JsonSourceGenerationOptions(
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull | JsonIgnoreCondition.WhenWritingDefault,
+    PropertyNameCaseInsensitive = true,
+    IncludeFields = true)]
+    [JsonSerializable(typeof(JsonSerializableClass), TypeInfoPropertyName = "JsonSerializableClass")]
+
+    public partial class JsonSerializableClass_SerializationContext : JsonSerializerContext
+    {
+    }
+```
+
+Then, we can serialize an instance as follows:
+```
+string serialized = JsonSerializer.Serialize(objectToSerialize, typeof(JsonSerializableClass), JsonSerializableClass_SerializationContext.Default);
+```
+
+We can also deserialize using the same context:
+```
+JsonSerializableClass? deserialized = JsonSerializer.Deserialize(serialized, typeof(JsonSerializableClass), JsonSerializableClass_SerializationContext.Default) as JsonSerializableClass;
+```
