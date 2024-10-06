@@ -96,4 +96,4 @@ if (NativeLibrary.TryLoad($"{baseDirectory}{runtimePath}{library}", out m_dllHan
 }
 ```
 5.  If you cannot find or load the library you want, return `IntPtr.Zero`.
-6.  Remember that the file may be named differently depending on target platform.  Be sure to use file names appropriate to the platform on which your code is running (`NativeLibrary.TryLoad()` works the same on all .NET target platforms otherwise).
+6.  Remember that the file may be named differently depending on target platform.  Be sure to use file names appropriate to the platform on which your code is running (`NativeLibrary.TryLoad()` works the same on all .NET target platforms otherwise).  Pay attention to Linux's library-versioning scheme--when the ABI of a library changes, the file name is "incremented", e.g. `libmylib.so`, `libmylib.so.1`, `libmylib.so.2`, `libmylib.so.3`.
