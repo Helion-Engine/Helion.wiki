@@ -46,7 +46,7 @@ In this case, many of the dependencies are either from Windows itself (`KERNEL32
 ### Linux
 
 1. In most Linux environments, we can use the `ldd` command to list a native library's dependencies.
-2. Unlike Windows, Linux searches `/lib` first and does not generally consider "same directory" loading.  Transitive dependencies will either need to be statically linked into the parent library, or [some linker trickery](https://serverfault.com/questions/279068/cant-find-so-in-the-same-directory-as-the-executable) may be needed when compiling.  If building using CMAKE, try setting the `CMAKE_SHARED_LINKER_FLAGS` variable to `-Wl,-rpath='$ORIGIN'`.  Then, use `ldd` to list the dependencies.  Copy those dependencies to your output directory and run `ldd` another time against the library you built, to see if it now points to the nearest copies instead of the ones in `/lib/`.
+2. Unlike Windows, Linux searches `/lib` first and does not generally consider "same directory" loading.  Transitive dependencies will either need to be statically linked into the parent library, or [some linker trickery](https://serverfault.com/questions/279068/cant-find-so-in-the-same-directory-as-the-executable) may be needed when compiling.  If building using CMAKE, try setting the `CMAKE_SHARED_LINKER_FLAGS` variable to `-Wl,-rpath='$ORIGIN'`.  Then, use `ldd` to list the dependencies.  Copy those dependencies to your output directory and run `ldd` another time against the library you built, to see if it now points to the nearest copies instead of the ones in `/lib/`.  This will usually at least help with first-level dependencies, but may not be helpful if there are multiple layers of recursive dependencies.
 
 Example:
 ```
