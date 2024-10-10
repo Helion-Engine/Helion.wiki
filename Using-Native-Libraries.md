@@ -74,6 +74,7 @@ winget install LLVM.LLVM --version 13.0.0 # we found it, the package is called L
 ```
 ClangSharpPInvokeGenerator 
     --file <path to your input header file>
+    -c multi-file generate-file-scoped-namespaces generate-helper-types
     -n <namespace to use for generated bindings>
     --methodClassName <class name to use for generated methods>
     --libraryPath <name of the DLL>
