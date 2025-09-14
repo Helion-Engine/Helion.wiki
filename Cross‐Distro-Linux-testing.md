@@ -12,3 +12,7 @@ At present (September 2025), the following Linux distributions are known to be _
 
 ## Fedora 41
 `sudo dnf install fuse libsndfile libao libwayland-cursor libwayland-egl mesa-libEGL`
+
+## Arch
+`sudo pacman -Syuu fuse libsndfile libao libxkbcommon`
+(Unfortunately, this fails on startup: `OpenTK.Windowing.GraphicsLibraryFramework.GLFWException: EGL: Failed to get EGL display: Success`)
